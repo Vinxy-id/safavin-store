@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="robots" content="noindex, nofollow" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Safavin Feed Studio: Postingan Instagram &amp; Facebook</title>
+  <link rel="icon" type="image/png" href="assets/mascot-wave.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700;800;900&family=Russo+One&display=swap" />
+  <link rel="stylesheet" href="styles.css?v=17" />
+  <link rel="stylesheet" href="banner-studio.css?v=4" />
+</head>
+<body>
+  <a href="#mainStudio" class="skip-link">Langsung ke kanvas postingan</a>
+  <div aria-hidden="true" class="bs-font-preload">
+    <span class="bs-fp-display">SAFAVIN STORE</span>
+    <span class="bs-fp-inter">Inter 600 700 800 900</span>
+  </div>
+
+  <header class="bs-header">
+    <div class="bs-header-inner">
+      <div class="bs-brand">
+        <img src="assets/mascot-wave.png" alt="Maskot Safavin Store" width="40" height="40" class="bs-brand-img" />
+        <div>
+          <h1 class="bs-title">Safavin Feed Studio</h1>
+          <p class="bs-sub">9 postingan feed Instagram dan Facebook, teksnya bisa diedit.</p>
+        </div>
+      </div>
+      <div class="bs-header-actions">
+        <a href="banner-studio.html" class="btn-outline no-underline">Banner Studio</a>
+        <button type="button" onclick="downloadFeedPng()" class="btn-primary">Download PNG HD</button>
+      </div>
+    </div>
+  </header>
+
+  <main id="mainStudio" class="bs-shell">
+    <aside class="bs-panel" aria-label="Pengaturan Postingan">
+      <div class="bs-group">
+        <span class="bs-label">1. Pilih Postingan</span>
+        <div id="feedPicker" class="bs-size-grid" role="group" aria-label="Pilih postingan"></div>
+      </div>
+
+      <div class="bs-group">
+        <span class="bs-label">2. Isi Postingan</span>
+        <div class="bs-fields-grid">
+          <div class="bs-fields-2">
+            <div>
+              <label for="fpTitle1" class="bs-field-label">Judul Putih</label>
+              <input id="fpTitle1" type="text" oninput="updateFeedField('title1', this.value)" class="input-light" style="width:100%;" />
+            </div>
+            <div>
+              <label for="fpTitle2" class="bs-field-label">Judul Kuning</label>
+              <input id="fpTitle2" type="text" oninput="updateFeedField('title2', this.value)" class="input-light" style="width:100%;" />
+            </div>
+          </div>
+          <div>
+            <label for="fpSub" class="bs-field-label">Subjudul</label>
+            <input id="fpSub" type="text" oninput="updateFeedField('sub', this.value)" class="input-light" style="width:100%;" />
+          </div>
+          <div id="fpPriceRow" class="bs-fields-2">
+            <div>
+              <label for="fpOldPrice" class="bs-field-label">Harga Dicoret</label>
+              <input id="fpOldPrice" type="text" oninput="updateFeedField('oldPrice', this.value)" class="input-light" style="width:100%;" />
+            </div>
+            <div>
+              <label for="fpPrice" class="bs-field-label">Harga Promo</label>
+              <input id="fpPrice" type="text" oninput="updateFeedField('price', this.value)" class="input-light" style="width:100%;" />
+            </div>
+          </div>
+          <div>
+            <label for="fpLines" class="bs-field-label">Isi, satu baris satu poin</label>
+            <textarea id="fpLines" rows="7" aria-describedby="fpLinesHelp" oninput="updateFeedField('lines', this.value)" class="input-light bs-textarea"></textarea>
+            <p id="fpLinesHelp" class="bs-help">Tanda | memisahkan judul poin dan penjelasannya, atau nama layanan dan harganya.</p>
+          </div>
+          <div>
+            <label for="fpNote" class="bs-field-label">Catatan Kuning di Bawah</label>
+            <input id="fpNote" type="text" oninput="updateFeedField('note', this.value)" class="input-light" style="width:100%;" />
+          </div>
+        </div>
+      </div>
+
+      <div class="bs-group">
+        <span class="bs-label">3. Kontak (semua postingan)</span>
+        <div class="bs-fields-grid">
+          <div class="bs-fields-2">
+            <div>
+              <label for="fpInstagram" class="bs-field-label">Instagram</label>
+              <input id="fpInstagram" type="text" value="@safavin.store" autocomplete="off" oninput="updateFeedContact('instagram', this.value)" class="input-light" style="width:100%;" />
+            </div>
+            <div>
+              <label for="fpFacebook" class="bs-field-label">FB / Threads</label>
+              <input id="fpFacebook" type="text" value="Safavin Store" autocomplete="off" oninput="updateFeedContact('facebook', this.value)" class="input-light" style="width:100%;" />
+            </div>
+          </div>
+          <div>
+            <label for="fpWhatsapp" class="bs-field-label">WhatsApp</label>
+            <input id="fpWhatsapp" type="text" value="Cek di bio" autocomplete="off" oninput="updateFeedContact('whatsapp', this.value)" class="input-light" style="width:100%;" />
+          </div>
+        </div>
+      </div>
+
+      <div class="bs-group">
+        <button type="button" onclick="downloadAllFeed()" class="btn-dark" style="width:100%;">Download 9 Postingan Sekaligus</button>
+      </div>
+    </aside>
+
+    <section class="bs-stage-card" aria-label="Pratinjau Postingan">
+      <div class="bs-stage-bar">
+        <div class="bs-stage-meta">
+          <span class="bs-pill-info font-mono">1080 x 1350 px</span>
+          <span id="feedTitleInfo">Kenalan</span>
+        </div>
+        <button type="button" onclick="resetFeedPost()" class="btn-outline">Reset Postingan Ini</button>
+      </div>
+      <div class="bs-stage-frame">
+        <canvas id="feedCanvas" width="1080" height="1350" role="img" aria-label="Pratinjau postingan feed Safavin Store"></canvas>
+      </div>
+      <div class="bs-ready-strip">
+        <span>Ukuran 4:5, pas untuk feed Instagram dan Facebook.</span>
+        <span id="studioStatusMsg" aria-live="polite" class="bs-status-msg">Memuat kanvas...</span>
+      </div>
+    </section>
+  </main>
+
+  <footer class="bs-footer">
+    <div class="bs-footer-inner">
+      <span>Safavin Feed Studio</span>
+      <nav aria-label="Tautan terkait" class="bs-footer-links">
+        <a href="index.html">Storefront Joki</a>
+        <a href="banner-studio.html">Banner Studio</a>
+      </nav>
+    </div>
+  </footer>
+
+  <script src="banner-studio.js?v=8" defer></script>
+  <script src="feed-studio.js?v=2" defer></script>
+</body>
+</html>

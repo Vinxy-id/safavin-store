@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="robots" content="noindex, nofollow" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Safavin Store: Galeri Aset Maskot &amp; Avatar</title>
+  <link rel="icon" type="image/png" href="assets/mascot-wave.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" />
+  <link rel="stylesheet" href="styles.css?v=17" />
+  <link rel="stylesheet" href="design-system.css?v=17" />
+  <link rel="stylesheet" href="galeri-aset.css?v=1" />
+</head>
+<body>
+
+  <a href="#mainContent" class="skip-link">Langsung ke konten utama</a>
+
+  <header class="ga-hero">
+    <div class="ds-container ga-hero-inner">
+      <div class="ga-hero-copy">
+        <h1 class="ga-h1">Galeri Maskot &amp; Avatar Safavin</h1>
+        <p class="ga-lead">25 pose rubah Safavin berlatar transparan dan 4 avatar penjoki, siap pakai untuk web dan postingan.</p>
+        <div class="ga-hero-actions">
+          <a href="index.html" class="btn-dark no-underline">Buka Storefront</a>
+          <a href="design-system.html" class="btn-outline no-underline">Design System</a>
+        </div>
+      </div>
+      <img src="assets/mascot/mascot-presenting-right.png" alt="Maskot Safavin menunjuk ke samping" width="220" height="270" fetchpriority="high" class="ga-hero-mascot" />
+    </div>
+  </header>
+
+  <main id="mainContent" class="ds-container ds-main">
+    <div class="ga-toolbar">
+      <div class="ga-group" role="group" aria-label="Filter kategori aset" id="gaFilters"></div>
+      <div class="ga-group" role="group" aria-label="Warna latar pratinjau">
+        <span class="ga-group-label">Latar</span>
+        <button type="button" class="ga-chip" data-bg="warna" aria-pressed="true">Warna</button>
+        <button type="button" class="ga-chip" data-bg="putih" aria-pressed="false">Putih</button>
+        <button type="button" class="ga-chip" data-bg="gelap" aria-pressed="false">Gelap</button>
+      </div>
+    </div>
+    <p id="gaStatus" class="ga-status" role="status" aria-live="polite"></p>
+    <div id="gaSections" class="ga-sections" data-bg="warna"></div>
+  </main>
+
+  <footer class="ds-footer">
+    <div class="ds-container ds-footer-inner">
+      <span>Aset maskot dan avatar milik Safavin Store</span>
+      <a href="index.html" class="ds-footer-link">Kembali ke Safavin Storefront</a>
+    </div>
+  </footer>
+
+  <script>
+    const M = 'assets/mascot/mascot-';
+    // [judul, path, lebar, tinggi, dipakai di]
+    const GROUPS = [
+      { id: 'promo', title: 'Promo', items: [
+        ['Megafon promo', M + 'promo-megaphone.png', 397, 482, 'Kepala poster pricelist'],
+        ['Pegang koin', M + 'holding-coin.png', 362, 468, 'Bahan postingan'],
+        ['Kotak hadiah', M + 'giftbox.png', 399, 473, 'Bahan postingan'],
+        ['Menunjuk ke samping', M + 'presenting-right.png', 386, 474, 'Banner galeri ini'],
+      ] },
+      { id: 'aman', title: 'Aman & CS', items: [
+        ['Perisai garansi', M + 'shield-safe.png', 361, 460, 'Halaman Garansi dan banner 3 Hari'],
+        ['Jaga gembok', M + 'lock-guard.png', 338, 458, 'Bahan postingan'],
+        ['Headset CS', M + 'headset-cs.png', 348, 459, 'Joki Custom dan chat admin'],
+        ['Papan checklist', M + 'checklist.png', 357, 458, 'Bahan postingan'],
+      ] },
+      { id: 'gaming', title: 'Gaming', items: [
+        ['Jelajah peta', M + 'explore-map.png', 370, 466, 'Hero Explore, riwayat kosong'],
+        ['Angkat piala', M + 'trophy-victory.png', 392, 469, 'Hero Honkai: Star Rail'],
+        ['Hitung kalkulator', M + 'calculator-think.png', 294, 468, 'Halaman Kalkulator'],
+        ['Tidur AFK', M + 'sleepy-afk.png', 458, 364, 'Penjoki belum ada tugas'],
+      ] },
+      { id: 'status', title: 'Status UI', items: [
+        ['Mencari, bingung', M + 'confused-search.png', 392, 476, 'Pencarian dan invoice tidak ketemu'],
+        ['Ups, ada error', M + 'oops-error.png', 337, 466, 'Katalog gagal dimuat'],
+        ['Pesta confetti', M + 'confetti-party.png', 407, 459, 'Bahan postingan'],
+        ['Mengintip', M + 'peek-bottom.png', 380, 378, 'Tepi atas kartu atau banner'],
+      ] },
+      { id: 'bonus', title: 'Bonus', items: [
+        ['Mahkota VIP', M + 'vip-crown.png', 329, 481, 'Kecepatan Super VIP'],
+        ['Peluk hati', M + 'heart-thanks.png', 303, 481, 'Ulasan masih kosong'],
+        ['Kerja di laptop', M + 'laptop-work.png', 422, 417, 'Admin belum ada order'],
+        ['Tunggu jam pasir', M + 'hourglass-wait.png', 357, 435, 'Invoice menunggu bayar'],
+      ] },
+      { id: 'utama', title: 'Pose utama', items: [
+        ['Lompat', 'assets/mascot-hero.png', 578, 640, 'Hero Promo Opening'],
+        ['Melambai', 'assets/mascot-wave.png', 260, 420, 'Logo, chat, kecepatan Normal'],
+        ['Main controller', 'assets/mascot-gaming.png', 307, 420, 'Bahan postingan'],
+        ['Berlari', 'assets/mascot-run.png', 297, 420, 'Cek Order, kecepatan Express'],
+        ['Jempol', 'assets/mascot-thumbsup.png', 272, 420, 'Footer dan invoice lunas'],
+      ] },
+      { id: 'avatar', title: 'Avatar penjoki', items: [
+        ['Alvin', 'assets/avatars/avatar-alvin.png', 512, 512, 'Founder, Genshin & HSR'],
+        ['Fariz', 'assets/avatars/avatar-fariz.png', 512, 512, 'Founder, Genshin'],
+        ['Sandi', 'assets/avatars/avatar-sandi.png', 512, 512, 'Founder, HSR'],
+        ['Raka', 'assets/avatars/avatar-raka.png', 512, 512, 'Partner'],
+      ] },
+    ];
+
+    const esc = (s) => s.replace(/&/g, '&amp;');
+    const sections = document.getElementById('gaSections');
+    const status = document.getElementById('gaStatus');
+    const filters = document.getElementById('gaFilters');
+
+    filters.innerHTML = [{ id: 'semua', title: 'Semua' }, ...GROUPS]
+      .map((g, i) => `<button type="button" class="ga-chip" data-filter="${g.id}" aria-pressed="${i === 0}">${esc(g.title)}</button>`)
+      .join('');
+
+    sections.innerHTML = GROUPS.map((g) => `
+      <section class="ga-section" data-group="${g.id}" aria-labelledby="ga-${g.id}">
+        <h2 id="ga-${g.id}" class="ga-h2">${esc(g.title)} <span class="ga-count">${g.items.length}</span></h2>
+        <div class="ga-grid">
+          ${g.items.map(([name, path, w, h, use]) => `
+          <article class="ga-card">
+            <div class="ga-stage"><img src="${path}" alt="${g.id === 'avatar' ? 'Avatar' : 'Maskot'} ${name}" width="${w}" height="${h}" loading="lazy" /></div>
+            <div class="ga-body">
+              <h3 class="ga-name">${name}</h3>
+              <p class="ga-use">${esc(use)}</p>
+              <div class="ga-actions">
+                <a href="${path}" download class="btn-primary no-underline" aria-label="Unduh ${name}">Unduh</a>
+                <button type="button" class="btn-outline" data-copy="${path}" aria-label="Salin path ${name}">Salin path</button>
+              </div>
+            </div>
+          </article>`).join('')}
+        </div>
+      </section>`).join('');
+
+    function press(group, btn) {
+      group.querySelectorAll('.ga-chip').forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));
+    }
+
+    document.addEventListener('click', (e) => {
+      const btn = e.target.closest('button');
+      if (!btn) return;
+      if (btn.dataset.filter) {
+        press(btn.parentElement, btn);
+        sections.querySelectorAll('.ga-section').forEach((s) => {
+          s.hidden = btn.dataset.filter !== 'semua' && s.dataset.group !== btn.dataset.filter;
+        });
+      } else if (btn.dataset.bg) {
+        press(btn.parentElement, btn);
+        sections.dataset.bg = btn.dataset.bg;
+      } else if (btn.dataset.copy) {
+        navigator.clipboard.writeText(btn.dataset.copy)
+          .then(() => { status.textContent = 'Path disalin: ' + btn.dataset.copy; })
+          .catch(() => { status.textContent = 'Salin manual: ' + btn.dataset.copy; });
+      }
+    });
+  </script>
+</body>
+</html>

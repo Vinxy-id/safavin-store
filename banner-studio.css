@@ -1,0 +1,458 @@
+/* Safavin Banner Studio layout and controls */
+
+.bs-font-preload {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  opacity: 0;
+  pointer-events: none;
+}
+.bs-fp-display {
+  font-family: "Russo One", Impact, sans-serif;
+  font-weight: 400;
+}
+.bs-fp-inter {
+  font-family: "Inter", sans-serif;
+  font-weight: 800;
+}
+
+.bs-header {
+  background-color: #ffffff;
+  border-bottom: 1px solid var(--border);
+}
+.bs-header-inner {
+  max-width: 88rem;
+  margin-inline: auto;
+  padding: 0.75rem 1.25rem;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem 1rem;
+}
+.bs-brand {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  min-width: 0;
+}
+.bs-brand-img {
+  width: 40px;
+  height: 40px;
+  border-radius: 10px;
+  border: 1.5px solid #99d5d8;
+  background-color: #f0fdfa;
+  object-fit: contain;
+  padding: 2px;
+  flex-shrink: 0;
+}
+.bs-title {
+  margin: 0;
+  font-size: 1.125rem;
+  font-weight: 700;
+  line-height: 1.2;
+  color: #0f172a;
+}
+.bs-sub {
+  margin: 0.15rem 0 0;
+  font-size: 0.75rem;
+  color: #475569;
+}
+.bs-header-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.bs-header-actions a {
+  text-decoration: none;
+}
+
+.bs-shell {
+  max-width: 88rem;
+  margin-inline: auto;
+  padding: 1.25rem;
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 1.25rem;
+  align-items: start;
+}
+@media (min-width: 1024px) {
+  .bs-shell {
+    grid-template-columns: 360px minmax(0, 1fr);
+  }
+  .bs-stage-card {
+    position: sticky;
+    top: 1.25rem;
+  }
+}
+
+.bs-panel {
+  background-color: #ffffff;
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 1.25rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1.125rem;
+  min-width: 0;
+}
+.bs-group {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+.bs-group + .bs-group {
+  border-top: 1px solid var(--border);
+  padding-top: 1rem;
+}
+.bs-label {
+  font-size: 0.75rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: #475569;
+}
+.bs-field-label {
+  display: block;
+  margin-bottom: 0.25rem;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: #1e293b;
+}
+
+.bs-seg-2 {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.5rem;
+}
+.bs-seg-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  min-height: 44px;
+  padding: 0.4rem 0.65rem;
+  border-radius: 12px;
+  border: 1.5px solid #64748b;
+  background-color: #ffffff;
+  color: #0f172a;
+  font-family: inherit;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+.bs-seg-btn:hover {
+  background-color: #f0fdfa;
+  border-color: #0d7f82;
+}
+.bs-seg-btn:active {
+  transform: translateY(1px);
+}
+.bs-seg-btn[aria-pressed="true"] {
+  border-color: #0f766e;
+  background-color: #0f766e;
+  color: #ffffff;
+}
+.bs-seg-btn img {
+  width: 20px;
+  height: 20px;
+  border-radius: 5px;
+  object-fit: cover;
+  flex-shrink: 0;
+}
+
+.bs-size-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.5rem;
+}
+.bs-size-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  min-height: 52px;
+  padding: 0.5rem 0.7rem;
+  border-radius: 12px;
+  border: 1.5px solid #64748b;
+  background-color: #ffffff;
+  color: #0f172a;
+  text-align: left;
+  font-family: inherit;
+  cursor: pointer;
+  transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+.bs-size-btn:hover {
+  background-color: #f0fdfa;
+  border-color: #0d7f82;
+}
+.bs-size-btn:active {
+  transform: translateY(1px);
+}
+.bs-size-btn[aria-pressed="true"] {
+  border: 2px solid #0f766e;
+  background-color: #f0fdfa;
+}
+.bs-size-name {
+  font-size: 0.8125rem;
+  font-weight: 700;
+  color: #0f172a;
+}
+.bs-size-dim {
+  font-size: 0.75rem;
+  color: #475569;
+}
+
+.bs-char-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.5rem;
+}
+.bs-char-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.25rem;
+  min-height: 76px;
+  padding: 0.45rem 0.35rem;
+  border-radius: 12px;
+  border: 1.5px solid #64748b;
+  background-color: #ffffff;
+  color: #0f172a;
+  font-family: inherit;
+  font-size: 0.75rem;
+  font-weight: 600;
+  text-align: center;
+  cursor: pointer;
+  transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+.bs-char-btn:hover {
+  background-color: #f0fdfa;
+  border-color: #0d7f82;
+}
+.bs-char-btn:active {
+  transform: translateY(1px);
+}
+.bs-char-btn[aria-pressed="true"] {
+  border: 2px solid #0f766e;
+  background-color: #f0fdfa;
+}
+.bs-char-thumb {
+  width: 44px;
+  height: 44px;
+  border-radius: 10px;
+  background-color: #cfeef0;
+  background-repeat: no-repeat;
+}
+
+.bs-fields-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 0.65rem;
+}
+.bs-fields-2 {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.5rem;
+}
+.bs-check-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  min-height: 44px;
+  padding: 0.5rem 0.75rem;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background-color: #f8fcfd;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: #0f172a;
+  cursor: pointer;
+}
+.bs-check-row input {
+  width: 18px;
+  height: 18px;
+  accent-color: #0f766e;
+  cursor: pointer;
+}
+
+.bs-stage-card {
+  background-color: #ffffff;
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.875rem;
+  min-width: 0;
+}
+.bs-stage-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem 1rem;
+  border-bottom: 1px solid var(--border);
+  padding-bottom: 0.75rem;
+}
+.bs-stage-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.8125rem;
+  color: #475569;
+}
+.bs-pill-info {
+  border-radius: 6px;
+  background-color: #f0fdfa;
+  border: 1px solid #99d5d8;
+  padding: 2px 8px;
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: #115e59;
+}
+.bs-stage-frame {
+  background-color: #e6eff2;
+  border-radius: 14px;
+  padding: 1rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 360px;
+  overflow: hidden;
+}
+#bannerCanvas,
+#feedCanvas {
+  display: block;
+  max-width: 100%;
+  max-height: 76vh;
+  width: auto;
+  height: auto;
+  border-radius: 10px;
+  box-shadow: 0 14px 34px rgba(15, 23, 42, 0.22);
+}
+
+.bs-ready-strip {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  font-size: 0.8125rem;
+  color: #475569;
+}
+.bs-status-msg {
+  font-weight: 600;
+  color: #0f766e;
+}
+.bs-status-msg.is-warn {
+  color: #b45309;
+}
+
+.bs-footer {
+  margin-top: 1.5rem;
+  border-top: 1px solid var(--border);
+  background-color: #ffffff;
+}
+.bs-footer-inner {
+  max-width: 88rem;
+  margin-inline: auto;
+  padding: 1rem 1.25rem;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem 1.25rem;
+  font-size: 0.8125rem;
+  color: #475569;
+}
+.bs-footer-links {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1rem;
+}
+.bs-footer-links a {
+  color: #0f766e;
+  font-weight: 600;
+  text-decoration: none;
+  padding: 0.35rem 0;
+}
+.bs-footer-links a:hover {
+  text-decoration: underline;
+}
+
+/* On phones the preview comes first, otherwise it sits below the whole form */
+@media (max-width: 1023px) {
+  .bs-stage-card {
+    order: -1;
+  }
+  .bs-stage-frame {
+    min-height: 0;
+    padding: 0.5rem;
+  }
+  #bannerCanvas,
+  #feedCanvas {
+    max-height: 56vh;
+  }
+}
+
+/* Clean full-bleed mode for headless PNG export (?export=1) */
+body.is-export-mode {
+  margin: 0;
+  padding: 0;
+  background: transparent;
+  overflow: hidden;
+}
+body.is-export-mode .bs-header,
+body.is-export-mode .bs-panel,
+body.is-export-mode .bs-stage-bar,
+body.is-export-mode .bs-ready-strip,
+body.is-export-mode .bs-footer {
+  display: none !important;
+}
+body.is-export-mode .bs-shell,
+body.is-export-mode .bs-stage-card,
+body.is-export-mode .bs-stage-frame {
+  max-width: none;
+  margin: 0;
+  padding: 0;
+  border: none;
+  border-radius: 0;
+  background: transparent;
+  display: block;
+  min-height: 0;
+}
+body.is-export-mode #bannerCanvas {
+  max-width: none;
+  max-height: none;
+  width: 100vw;
+  height: 100vh;
+  border-radius: 0;
+  box-shadow: none;
+}
+
+.bs-textarea {
+  width: 100%;
+  min-height: 180px;
+  padding: 10px 12px;
+  line-height: 1.5;
+  resize: vertical;
+}
+
+.bs-help {
+  margin: 6px 0 0;
+  font-size: 12px;
+  line-height: 1.5;
+  color: #475569;
+}
+
+.bs-fields-2[hidden] {
+  display: none;
+}

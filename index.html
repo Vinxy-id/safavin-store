@@ -1,0 +1,1184 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="robots" content="noindex, nofollow" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Safavin Store: Joki Genshin Impact &amp; Honkai: Star Rail</title>
+  <link rel="icon" type="image/png" href="assets/mascot-wave.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" />
+  <link rel="stylesheet" href="tailwind-build.css?v=8" />
+  <link rel="stylesheet" href="styles.css?v=27" />
+</head>
+<body class="min-h-screen flex flex-col bg-background text-foreground font-sans antialiased pb-20 md:pb-0">
+  <div style="background:#fbbf24;color:#0f172a;text-align:center;padding:8px 12px;font:700 13px/1.4 Inter,system-ui,sans-serif">Versi uji coba. Order belum sungguhan, jangan transfer ke nomor atau QRIS di sini.</div>
+
+  <a href="#mainContent" class="skip-link">Langsung ke konten utama</a>
+
+  <div class="bg-slate-900 px-3 py-2 text-center text-[11px] sm:text-xs text-white flex items-center justify-center gap-2">
+    <span class="rounded-full bg-amber-400 px-2 py-0.5 text-[10px] font-bold text-slate-950 shrink-0">PROMO</span>
+    <span class="truncate">Opening <strong id="promoSlotsText" class="text-amber-300">7/10 Slot</strong>: <span class="hidden sm:inline">7 Hari + Endgame</span> <strong>Rp 20K</strong> <span class="hidden sm:inline">(Bisa DP 50%)</span></span>
+    <button type="button" onclick="openOrderPage('gi-bundle-starter-care')" class="tap-area rounded-full bg-teal-300 px-3 py-1.5 text-[11px] font-bold text-slate-950 hover:bg-teal-200 shrink-0 cursor-pointer">
+      Klaim
+    </button>
+  </div>
+
+  <div id="activeRoleBanner" class="hidden bg-indigo-700 px-4 py-2 text-xs text-white flex items-center justify-between gap-2">
+    <span>Sedang melihat <strong id="activeRoleBannerLabel">Dashboard</strong> (Mode Demo Prototype)</span>
+    <button type="button" onclick="switchRole('customer')" class="tap-area rounded-lg bg-white px-3 py-1.5 text-xs font-bold text-indigo-800 hover:bg-indigo-50 cursor-pointer">Kembali ke Storefront</button>
+  </div>
+
+  <header class="sticky top-0 z-40 border-b border-border bg-white/95 backdrop-blur">
+    <div class="mx-auto flex h-16 max-w-6xl items-center justify-between gap-2.5 px-3 sm:px-4">
+      <a href="#mainContent" onclick="switchRole('customer'); showCustomerPage('home'); return false;" class="tap-area flex items-center gap-2 text-slate-900 no-underline shrink-0">
+        <img src="assets/mascot-wave.png" alt="Maskot Safavin Store" width="36" height="36" class="h-9 w-9 rounded-full bg-teal-50 border border-teal-200 object-contain p-0.5" />
+        <div>
+          <span class="block text-sm sm:text-base font-bold leading-none tracking-tight">Safavin Store</span>
+          <span class="text-xs font-medium text-teal-700">Genshin &amp; HSR Joki</span>
+        </div>
+      </a>
+
+      <div class="relative hidden md:block flex-1 max-w-md">
+        <label for="globalSearchInput" class="sr-only">Cari layanan joki</label>
+        <svg aria-hidden="true" class="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+        <input id="globalSearchInput" type="search" placeholder="Cari layanan (Abyss, Rawat Akun, Natlan, HSR)..." class="input-light input-search w-full bg-slate-50" />
+      </div>
+
+      <div class="flex items-center gap-2 shrink-0">
+        <button type="button" id="mobileSearchToggleBtn" onclick="toggleMobileSearch()" aria-expanded="false" aria-controls="mobileSearchWrap" class="btn-outline mobile-only-btn" aria-label="Buka pencarian layanan">
+          <svg aria-hidden="true" class="h-4 w-4 text-slate-800" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+        </button>
+
+        <button type="button" id="authHeaderBtn" onclick="openAuthModal()" class="btn-dark px-3.5 text-xs sm:text-sm max-w-[135px] sm:max-w-[175px]">
+          <span id="authHeaderLabel" class="truncate">Masuk</span>
+        </button>
+      </div>
+    </div>
+
+    <div id="mobileSearchWrap" class="hidden md:hidden border-t border-border bg-white px-3 py-2.5">
+      <div class="relative">
+        <label for="mobileSearchInput" class="sr-only">Cari layanan joki</label>
+        <svg aria-hidden="true" class="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+        <input id="mobileSearchInput" type="search" placeholder="Cari layanan (Abyss, Natlan, HSR)..." class="input-light input-search w-full bg-slate-50" />
+      </div>
+    </div>
+
+    <nav id="storeSubNav" aria-label="Navigasi Utama Storefront" class="hidden md:block border-t border-border bg-white">
+      <div class="mx-auto flex h-12 max-w-6xl items-center justify-between gap-2 px-4 text-xs lg:text-sm">
+        <div class="flex items-center gap-1 lg:gap-1.5">
+          <button type="button" data-nav="home" aria-current="page" onclick="showCustomerPage('home')" class="subnav-btn inline-flex items-center gap-1.5 rounded-lg px-3 py-2 font-semibold text-teal-800 bg-teal-50 whitespace-nowrap cursor-pointer">
+            <svg aria-hidden="true" class="sv-icon" viewBox="0 0 24 24"><use href="#sv-joki-catalog"/></svg>
+            <span>Joki Game</span>
+          </button>
+          <button type="button" data-nav="track" onclick="showCustomerPage('track')" class="subnav-btn inline-flex items-center gap-1.5 rounded-lg px-3 py-2 font-medium text-slate-700 hover:bg-slate-100 whitespace-nowrap cursor-pointer">
+            <svg aria-hidden="true" class="sv-icon" viewBox="0 0 24 24"><use href="#sv-track-order"/></svg>
+            <span>Cek Order</span>
+            <span id="navOrdersCount" class="rounded-full bg-teal-100 px-1.5 text-[11px] font-bold text-teal-800">0</span>
+          </button>
+          <button type="button" data-nav="calc" onclick="showCustomerPage('calc')" class="subnav-btn inline-flex items-center gap-1.5 rounded-lg px-3 py-2 font-medium text-slate-700 hover:bg-slate-100 whitespace-nowrap cursor-pointer">
+            <svg aria-hidden="true" class="sv-icon" viewBox="0 0 24 24"><use href="#sv-calculator"/></svg>
+            <span>Kalkulator</span>
+          </button>
+          <button type="button" data-nav="pricelist" onclick="showCustomerPage('pricelist')" class="subnav-btn inline-flex items-center gap-1.5 rounded-lg px-3 py-2 font-medium text-slate-700 hover:bg-slate-100 whitespace-nowrap cursor-pointer">
+            <svg aria-hidden="true" class="sv-icon" viewBox="0 0 24 24"><use href="#sv-pricelist-poster"/></svg>
+            <span>Pricelist</span>
+          </button>
+          <button type="button" data-nav="faq" onclick="showCustomerPage('faq')" class="subnav-btn inline-flex items-center gap-1.5 rounded-lg px-3 py-2 font-medium text-slate-700 hover:bg-slate-100 whitespace-nowrap cursor-pointer">
+            <svg aria-hidden="true" class="sv-icon" viewBox="0 0 24 24"><use href="#sv-shield-guarantee"/></svg>
+            <span>Garansi</span>
+          </button>
+        </div>
+
+        <button type="button" onclick="openCustomJokiModal()" class="inline-flex items-center gap-1.5 text-xs font-semibold text-teal-800 hover:underline whitespace-nowrap cursor-pointer px-2 py-1.5">
+          <svg aria-hidden="true" class="sv-icon sv-icon--brand" viewBox="0 0 24 24"><use href="#sv-custom-request"/></svg>
+          <span>Joki Custom</span>
+        </button>
+      </div>
+    </nav>
+  </header>
+
+  <main id="mainContent" class="flex-1 mx-auto w-full max-w-6xl px-3 sm:px-4 py-4 sm:py-6">
+
+    <section id="viewHome" class="space-y-6">
+
+      <div class="hero-banner mt-2 md:mt-5 px-5 py-5 sm:px-8 sm:py-7 text-slate-900">
+        <div class="hero-banner-bg" aria-hidden="true">
+          <img id="heroBgArtImg" src="assets/cards/gi-mondstadt.png" alt="" width="1152" height="320" class="hero-bg-art" />
+          <div class="hero-bg-arc-left"></div>
+          <div class="hero-bg-arc-right"></div>
+        </div>
+
+        <div class="relative z-10 flex flex-col sm:flex-row sm:items-center justify-between gap-5">
+          <div class="max-w-xl space-y-3">
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="inline-flex items-center gap-1.5 rounded-full bg-white/90 border border-teal-900/15 pl-1 pr-2.5 py-0.5 text-xs font-semibold text-slate-900">
+                <img src="assets/games/genshin-icon.png" alt="" width="18" height="18" class="h-[18px] w-[18px] rounded-full object-cover shrink-0" />
+                <span>Genshin Impact</span>
+              </span>
+              <span class="inline-flex items-center gap-1.5 rounded-full bg-white/90 border border-teal-900/15 pl-1 pr-2.5 py-0.5 text-xs font-semibold text-slate-900">
+                <img src="assets/games/hsr-icon.png" alt="" width="18" height="18" class="h-[18px] w-[18px] rounded-full object-cover shrink-0" />
+                <span>Honkai: Star Rail</span>
+              </span>
+            </div>
+
+            <h1 id="heroTitle" class="text-2xl sm:text-4xl font-bold tracking-tight leading-tight text-slate-900">
+              Joki Genshin &amp; HSR Manual, Langsung Checkout
+            </h1>
+            <p id="heroSubtitle" class="text-sm sm:text-base text-slate-900 leading-relaxed">
+              Dikerjakan 100% manual oleh tim Alvin, Fariz, dan Sandi. Bisa bayar QRIS, DP 50%, atau Rekber, lalu pantau status login penjoki di Order Room.
+            </p>
+            <div class="pt-1 flex flex-wrap items-center gap-2.5">
+              <button type="button" id="heroPrimaryCta" onclick="handleHeroPrimaryCta()" class="btn-dark px-4 text-xs sm:text-sm">
+                Pesan Promo Opening 20K
+              </button>
+              <button type="button" onclick="showCustomerPage('calc')" class="btn-outline px-4 text-xs sm:text-sm bg-white">
+                Hitung di Kalkulator
+              </button>
+            </div>
+
+            <div class="hero-slide-nav flex items-center gap-1 pt-1" role="group" aria-label="Pilih sorotan promo banner">
+              <button type="button" class="hero-slide-dot-hit" data-slide="0" aria-pressed="true" onclick="setHeroSlide(0)" aria-label="Sorotan 1: Promo Opening 20K">
+                <span class="hero-slide-dot" aria-hidden="true"></span>
+              </button>
+              <button type="button" class="hero-slide-dot-hit" data-slide="1" aria-pressed="false" onclick="setHeroSlide(1)" aria-label="Sorotan 2: Eksplorasi Map dan Intertwined Fate">
+                <span class="hero-slide-dot" aria-hidden="true"></span>
+              </button>
+              <button type="button" class="hero-slide-dot-hit" data-slide="2" aria-pressed="false" onclick="setHeroSlide(2)" aria-label="Sorotan 3: Endgame dan Rawat Akun HSR">
+                <span class="hero-slide-dot" aria-hidden="true"></span>
+              </button>
+              <span id="heroSlideLabel" class="ml-2 text-xs font-semibold text-slate-900">1/3 · Promo Opening</span>
+              <button type="button" id="heroMotionBtn" onclick="toggleHeroMotion()" aria-label="Jeda animasi maskot" title="Jeda animasi maskot" class="hero-motion-btn">
+                <svg aria-hidden="true" viewBox="0 0 24 24" fill="currentColor"><path class="icon-pause" d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z"/><path class="icon-play" d="M8 5l11 7-11 7z"/></svg>
+              </button>
+            </div>
+          </div>
+
+          <div class="hero-mascot-stage self-center sm:self-auto relative w-40 h-36 sm:w-48 sm:h-40 md:w-56 md:h-44 shrink-0 select-none pointer-events-none">
+            <div class="hero-mascot-halo" aria-hidden="true"></div>
+            <div id="heroMascot" data-pose="hero" class="hero-mascot relative z-10 md:absolute md:-top-12 md:right-0 w-36 sm:w-48 md:w-56">
+              <div class="hero-mascot-float">
+                <img id="heroMascotTail" src="assets/mascot/hero/hero-tail.webp" alt="" width="578" height="640" class="hero-mascot-tail" />
+                <img id="heroMascotImg" src="assets/mascot/hero/hero-body.webp" alt="Maskot Safavin Store memegang controller" width="578" height="640" fetchpriority="high" class="hero-mascot-body" />
+                <img id="heroMascotBlink" src="assets/mascot/hero/hero-blink.webp" alt="" width="578" height="640" class="hero-mascot-blink" />
+              </div>
+            </div>
+            <span aria-hidden="true" class="hidden sm:flex items-center justify-center absolute -left-3 bottom-1 z-20 h-10 w-10 rounded-xl bg-slate-900/90 border border-white/30 shadow-md p-1.5">
+              <img id="heroItemIconA" src="assets/cards/gi-if.png" alt="" width="28" height="28" class="h-full w-full object-contain" />
+            </span>
+            <span aria-hidden="true" class="hidden sm:flex items-center justify-center absolute right-1 bottom-0 z-20 h-9 w-9 rounded-xl bg-slate-900/90 border border-white/30 shadow-md p-1.5">
+              <img id="heroItemIconB" src="assets/cards/hsr-pass.png" alt="" width="24" height="24" class="h-full w-full object-contain" />
+            </span>
+          </div>
+        </div>
+      </div>
+
+      <div class="rounded-xl border border-border bg-white px-4 py-3 flex flex-wrap items-center justify-between gap-2 text-xs sm:text-sm">
+        <div class="flex flex-wrap items-center gap-x-4 gap-y-1.5 font-semibold text-slate-800">
+          <span class="inline-flex items-center gap-1.5 text-emerald-800">
+            <svg aria-hidden="true" class="sv-icon sv-icon--safe" viewBox="0 0 24 24"><use href="#sv-gamepad-manual"/></svg>
+            <span>100% Manual Hand-Play</span>
+          </span>
+          <span class="hidden sm:inline text-slate-400" aria-hidden="true">|</span>
+          <span class="inline-flex items-center gap-1.5">
+            <svg aria-hidden="true" class="sv-icon sv-icon--brand" viewBox="0 0 24 24"><use href="#sv-wallet-dp"/></svg>
+            <span>Bisa DP 50% &amp; Rekber</span>
+          </span>
+          <span class="hidden sm:inline text-slate-400" aria-hidden="true">|</span>
+          <span class="inline-flex items-center gap-1.5">
+            <svg aria-hidden="true" class="sv-icon sv-icon--brand" viewBox="0 0 24 24"><use href="#sv-login-active"/></svg>
+            <span>Indikator Login Anti Bentrok</span>
+          </span>
+        </div>
+        <span id="liveReadySummary" class="font-semibold text-teal-800">Memeriksa antrian tim...</span>
+      </div>
+
+      <div class="space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div class="flex flex-wrap items-center gap-2" id="homeTabs" role="tablist" aria-label="Filter kategori layanan">
+            <button type="button" role="tab" aria-selected="true" data-tab="all" onclick="setHomeTab('all')" class="home-tab btn-primary px-3.5 text-xs sm:text-sm rounded-full whitespace-nowrap">Semua</button>
+            <button type="button" role="tab" aria-selected="false" data-tab="promo" onclick="setHomeTab('promo')" class="home-tab btn-outline px-3.5 text-xs sm:text-sm rounded-full whitespace-nowrap">
+              <img src="assets/cards/gi-primogem.png" alt="" width="18" height="18" class="h-4 w-4 object-contain shrink-0" />
+              <span>Promo 20K</span>
+            </button>
+            <button type="button" role="tab" aria-selected="false" data-tab="genshin" onclick="setHomeTab('genshin')" class="home-tab btn-outline px-3.5 text-xs sm:text-sm rounded-full whitespace-nowrap">
+              <img src="assets/games/genshin-icon.png" alt="" width="20" height="20" class="h-5 w-5 rounded-md object-cover shrink-0" />
+              <span>Genshin Impact</span>
+            </button>
+            <button type="button" role="tab" aria-selected="false" data-tab="hsr" onclick="setHomeTab('hsr')" class="home-tab btn-outline px-3.5 text-xs sm:text-sm rounded-full whitespace-nowrap">
+              <img src="assets/games/hsr-icon.png" alt="" width="20" height="20" class="h-5 w-5 rounded-md object-cover shrink-0" />
+              <span>Honkai: Star Rail</span>
+            </button>
+          </div>
+          <span id="homeCountLabel" aria-live="polite" class="text-xs font-semibold text-slate-600">0 layanan</span>
+        </div>
+
+        <div id="catalogLoading" class="hidden rounded-2xl border border-border bg-white py-10 px-4 text-center space-y-2.5" role="status">
+          <div id="catalogSpinner" class="store-spinner mx-auto" aria-hidden="true"></div>
+          <p class="text-sm font-bold text-slate-900">Memuat daftar layanan...</p>
+          <p class="text-xs text-slate-600">Menyiapkan katalog Genshin Impact dan Honkai: Star Rail.</p>
+          <button type="button" id="catalogPauseSpinBtn" onclick="toggleCatalogSpinnerPause()" aria-pressed="false" class="btn-outline text-xs">Jeda Animasi</button>
+        </div>
+
+        <div id="catalogGrid" class="grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-3 lg:grid-cols-4"></div>
+
+        <div id="catalogEmpty" class="hidden rounded-2xl border border-border bg-white py-10 px-4 text-center space-y-2.5">
+          <img src="assets/mascot/mascot-confused-search.png" alt="" width="92" height="112" loading="lazy" class="mascot-state" />
+          <p class="text-sm font-bold text-slate-900">Layanan tidak ditemukan</p>
+          <p class="text-xs text-slate-600">Coba ubah kata kunci pencarian atau tampilkan kembali seluruh kategori.</p>
+          <button type="button" onclick="resetHomeFilter()" class="btn-primary text-xs">Tampilkan Semua Layanan</button>
+        </div>
+
+        <div id="catalogError" class="hidden rounded-2xl border border-rose-300 bg-rose-50 py-8 px-4 text-center space-y-2.5" role="alert">
+          <img src="assets/mascot/mascot-oops-error.png" alt="" width="81" height="112" loading="lazy" class="mascot-state" />
+          <p class="text-sm font-bold text-rose-900">Gagal memuat katalog layanan</p>
+          <p class="text-xs text-rose-800">Data katalog tidak terbaca. Muat ulang katalog dari data bawaan.</p>
+          <button type="button" onclick="reloadCatalogFromSeed()" class="btn-dark text-xs">Muat Ulang Katalog</button>
+        </div>
+      </div>
+
+      <div class="rounded-2xl border border-border bg-white p-4 sm:p-5 space-y-3.5">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 class="text-lg sm:text-xl font-bold tracking-tight text-slate-900">Tim Penjoki &amp; Antrian Saat Ini</h2>
+            <p class="text-sm text-slate-600 mt-0.5">Dikerjakan langsung oleh tim manual Safavin Store (Alvin, Fariz, Sandi, dan Raka).</p>
+          </div>
+          <span class="rounded-full bg-teal-50 border border-teal-200 px-3 py-1 text-xs font-semibold text-teal-800">4 Penjoki Aktif</span>
+        </div>
+        <div id="liveWorkerQueueGrid" class="grid gap-3 grid-cols-1 sm:grid-cols-2 lg:grid-cols-4"></div>
+      </div>
+
+      <div class="space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <h2 class="text-lg sm:text-xl font-bold tracking-tight text-slate-900">Ulasan Pembeli</h2>
+          <span id="testimonialsCountBadge" class="rounded-full bg-slate-100 border border-border px-3 py-0.5 text-xs font-semibold text-slate-700">0 ulasan tersimpan</span>
+        </div>
+        <div id="testimonialsGrid" class="grid gap-3.5 md:grid-cols-3"></div>
+      </div>
+    </section>
+
+    <section id="viewOrderPage" class="hidden space-y-5 pb-24 lg:pb-6">
+      <button type="button" onclick="showCustomerPage('home')" class="btn-ghost text-sm font-semibold text-slate-700 hover:text-teal-800">
+        <svg aria-hidden="true" class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m15 18-6-6 6-6"/></svg>
+        <span>Kembali ke Katalog</span>
+      </button>
+
+      <div id="opHeroBanner" class="op-hero-banner p-4 sm:p-7 text-white">
+        <img id="opBannerBgImg" src="assets/cards/gi-mondstadt.png" alt="" width="1152" height="220" class="op-banner-bg" />
+        <div class="op-banner-scrim" aria-hidden="true"></div>
+        <div class="relative z-10 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+          <div class="space-y-3 min-w-0 lg:flex-1">
+            <div class="flex items-center gap-3.5 min-w-0">
+              <div class="h-14 w-14 sm:h-[76px] sm:w-[76px] rounded-2xl bg-slate-900/90 border-2 border-white/25 shadow-lg overflow-hidden shrink-0 flex items-center justify-center">
+                <img id="opHeroImg" src="assets/cards/gi-mondstadt.png" alt="Ilustrasi paket layanan" width="76" height="76" class="h-full w-full object-cover" />
+              </div>
+              <div class="space-y-1.5 min-w-0 flex-1">
+                <div class="flex flex-wrap items-center gap-1.5">
+                  <span class="inline-flex items-center gap-1.5 rounded-full bg-teal-700 border border-teal-400/40 pl-1 pr-2.5 py-0.5 text-xs font-bold text-white whitespace-nowrap">
+                    <img id="opGameIcon" src="assets/games/genshin-icon.png" alt="" width="18" height="18" class="h-4 w-4 rounded-full object-cover shrink-0" />
+                    <span id="opGameBadge">Game</span>
+                  </span>
+                  <span id="opCatBadge" class="rounded-full bg-slate-950/75 border border-white/20 px-2.5 py-0.5 text-xs font-semibold text-slate-100 whitespace-nowrap">Kategori</span>
+                  <span id="opEtaBadge" class="rounded-full bg-amber-400 px-2.5 py-0.5 text-xs font-bold text-slate-950 whitespace-nowrap">Estimasi</span>
+                </div>
+                <h2 id="opTitle" class="text-lg sm:text-3xl font-bold tracking-tight leading-snug text-white">Judul Layanan</h2>
+              </div>
+            </div>
+            <p id="opDesc" class="text-sm text-slate-200 max-w-xl leading-relaxed">Deskripsi layanan</p>
+          </div>
+          <div class="flex flex-wrap gap-2 text-xs font-semibold shrink-0">
+            <span class="rounded-full bg-slate-950/80 border border-white/20 px-3 py-1.5 text-slate-100 whitespace-nowrap">100% Manual</span>
+            <span class="rounded-full bg-slate-950/80 border border-white/20 px-3 py-1.5 text-slate-100 whitespace-nowrap">Bisa DP 50%</span>
+            <span class="rounded-full bg-slate-950/80 border border-white/20 px-3 py-1.5 text-slate-100 whitespace-nowrap">Order Room</span>
+          </div>
+        </div>
+      </div>
+
+      <form id="orderPageForm" onsubmit="submitOrderPage(event)" class="grid gap-5 lg:grid-cols-3 items-start">
+        <div class="min-w-0 lg:col-span-2 space-y-4">
+
+          <div class="rounded-2xl border border-border bg-white p-4 sm:p-5 space-y-4">
+            <div class="flex items-center gap-2.5 border-b border-border pb-3">
+              <span class="flex h-7 w-7 items-center justify-center rounded-lg bg-teal-700 text-xs font-bold text-white">1</span>
+              <h3 class="text-sm sm:text-base font-bold text-slate-900">Pilih Paket / Nominal</h3>
+            </div>
+
+            <div id="opTilesGrid" class="grid gap-2.5 sm:grid-cols-2"></div>
+
+            <div id="opQtyRow" class="hidden items-center justify-between rounded-xl border border-border bg-slate-50 p-3">
+              <label for="opQtyInput" id="opQtyLabel" class="text-xs font-semibold text-slate-800">Jumlah</label>
+              <div class="flex items-center gap-2">
+                <button type="button" onclick="adjustOpQty(-1)" aria-label="Kurangi jumlah" class="btn-outline min-w-[44px] sm:min-w-[38px] p-0">-</button>
+                <input id="opQtyInput" type="number" inputmode="numeric" min="1" value="1" oninput="recalcOrderPage()" class="input-light w-20 text-center font-mono" />
+                <button type="button" onclick="adjustOpQty(1)" aria-label="Tambah jumlah" class="btn-outline min-w-[44px] sm:min-w-[38px] p-0">+</button>
+              </div>
+            </div>
+
+            <div id="opEndgameNote" class="hidden rounded-xl border border-amber-300 bg-amber-50 p-3.5 text-sm leading-relaxed text-amber-900">
+              <p class="font-bold">Hasil endgame tergantung akun</p>
+              <p class="mt-1">Full star tidak dijamin, tapi diusahakan terbaik sesuai karakter dan build yang ada. Artefak, relic, dan senjata bisa ditukar antar karakter, tapi tidak di-upgrade.</p>
+              <p id="opEndgameBuild" class="mt-1"></p>
+            </div>
+
+            <div id="opAddonsWrap" class="hidden space-y-2 pt-1">
+              <span class="block text-xs font-semibold text-slate-700">Tambahan (Opsional)</span>
+              <div id="opAddonsList" class="space-y-2"></div>
+            </div>
+
+            <div class="border-t border-border pt-4 space-y-2.5">
+              <div class="flex flex-wrap items-baseline justify-between gap-2">
+                <span class="block text-sm font-semibold text-slate-900">Kecepatan Pengerjaan</span>
+                <span class="text-xs text-slate-600">Pilih prioritas antrian sesuai kebutuhanmu</span>
+              </div>
+              <div id="opSpeedGrid" class="grid grid-cols-1 sm:grid-cols-3 gap-2.5"></div>
+            </div>
+          </div>
+
+          <div class="rounded-2xl border border-border bg-white p-4 sm:p-5 space-y-3.5">
+            <div class="flex items-center gap-2.5 border-b border-border pb-3">
+              <span class="flex h-7 w-7 items-center justify-center rounded-lg bg-teal-700 text-xs font-bold text-white">2</span>
+              <h3 class="text-sm sm:text-base font-bold text-slate-900">Data Akun &amp; Jadwal Main</h3>
+            </div>
+            <div class="grid gap-3 sm:grid-cols-3">
+              <div>
+                <label for="opUid" class="mb-1 block text-xs font-semibold text-slate-700">UID Game *</label>
+                <input id="opUid" type="text" inputmode="numeric" pattern="[0-9]{9,10}" title="UID terdiri dari 9 atau 10 angka" autocomplete="off" required placeholder="9 atau 10 angka" oninput="this.value = this.value.replace(/\D/g, '')" class="input-light w-full font-mono" />
+              </div>
+              <div>
+                <label for="opServer" class="mb-1 block text-xs font-semibold text-slate-700">Server *</label>
+                <select id="opServer" class="input-light w-full">
+                  <option value="Asia">Asia</option>
+                  <option value="America">America</option>
+                  <option value="Europe">Europe</option>
+                  <option value="TW/HK/MO">TW / HK / MO</option>
+                </select>
+              </div>
+              <div>
+                <label for="opLoginVia" class="mb-1 block text-xs font-semibold text-slate-700">Login Via</label>
+                <select id="opLoginVia" class="input-light w-full">
+                  <option value="HoYoverse">HoYoverse</option>
+                  <option value="Google">Google</option>
+                  <option value="Apple">Apple</option>
+                  <option value="Facebook / X">Facebook / X</option>
+                </select>
+              </div>
+            </div>
+            <div class="grid gap-3 sm:grid-cols-2">
+              <div>
+                <label for="opPlaySchedule" class="mb-1 block text-xs font-semibold text-slate-700">Jam Main Kamu (hindari bentrok)</label>
+                <input id="opPlaySchedule" type="text" placeholder="Contoh: 19:00-22:00 WIB" class="input-light w-full" />
+              </div>
+              <div>
+                <label for="opNotes" class="mb-1 block text-xs font-semibold text-slate-700">Catatan Penjoki (opsional)</label>
+                <input id="opNotes" type="text" placeholder="Contoh: Resin untuk domain Emblem" class="input-light w-full" />
+              </div>
+            </div>
+          </div>
+
+          <div class="rounded-2xl border border-border bg-white p-4 sm:p-5 space-y-3.5">
+            <div class="flex items-center gap-2.5 border-b border-border pb-3">
+              <span class="flex h-7 w-7 items-center justify-center rounded-lg bg-teal-700 text-xs font-bold text-white">3</span>
+              <h3 class="text-sm sm:text-base font-bold text-slate-900">Pembayaran &amp; Kode Promo</h3>
+            </div>
+            <div class="grid gap-3 sm:grid-cols-2">
+              <div>
+                <label for="opPayment" class="mb-1 block text-xs font-semibold text-slate-700">Metode Bayar</label>
+                <select id="opPayment" onchange="recalcOrderPage()" class="input-light w-full">
+                </select>
+              </div>
+              <div>
+                <label for="opPayScheme" class="mb-1 block text-xs font-semibold text-slate-700">Skema Bayar</label>
+                <select id="opPayScheme" onchange="recalcOrderPage()" class="input-light w-full">
+                  <option value="Lunas (100%)">Bayar Lunas (100%)</option>
+                  <option value="DP 50% (Lunas setelah selesai)">DP 50% (Lunas di Akhir)</option>
+                  <option value="Rekber (itemku / GTNest)">Rekber (itemku / GTNest)</option>
+                </select>
+              </div>
+            </div>
+            <div class="border-t border-border pt-3 space-y-1.5">
+              <label for="opVoucherInput" class="flex items-center gap-1.5 text-xs font-semibold text-slate-700"><svg aria-hidden="true" class="sv-icon sv-icon--brand" viewBox="0 0 24 24"><use href="#sv-voucher-promo"/></svg>Kode Promo / Referral (opsional)</label>
+              <div class="flex gap-2">
+                <input id="opVoucherInput" type="text" autocomplete="off" placeholder="SAFAVIN5K / THREADS10" class="input-light flex-1 uppercase font-mono" />
+                <button type="button" onclick="applyOrderVoucher()" class="btn-dark px-4 text-xs sm:text-sm">Pakai</button>
+              </div>
+              <p id="opVoucherFeedback" aria-live="polite" class="text-xs text-slate-600">Coba kode <button type="button" onclick="quickFillVoucher('SAFAVIN5K')" class="tap-area font-mono font-bold text-teal-800 underline cursor-pointer">SAFAVIN5K</button> atau <button type="button" onclick="quickFillVoucher('THREADS10')" class="tap-area font-mono font-bold text-teal-800 underline cursor-pointer">THREADS10</button></p>
+            </div>
+          </div>
+
+          <div class="rounded-2xl border border-border bg-white p-4 sm:p-5 space-y-3">
+            <div class="flex items-center gap-2.5 border-b border-border pb-3">
+              <span class="flex h-7 w-7 items-center justify-center rounded-lg bg-teal-700 text-xs font-bold text-white">4</span>
+              <h3 class="text-sm sm:text-base font-bold text-slate-900">Detail Kontak</h3>
+            </div>
+            <div>
+              <label for="opContact" class="mb-1 block text-xs font-semibold text-slate-700">Nomor WhatsApp / Username Telegram *</label>
+              <input id="opContact" type="text" autocomplete="tel" required placeholder="0812xxxx atau @username" class="input-light w-full" />
+            </div>
+          </div>
+        </div>
+
+        <aside class="min-w-0 lg:sticky lg:top-32 space-y-4">
+          <div class="rounded-2xl border border-border bg-white p-5 space-y-4">
+            <div class="flex items-center justify-between border-b border-border pb-3">
+              <h3 class="text-sm font-bold text-slate-900">Ringkasan Pesanan</h3>
+              <span class="rounded-full bg-emerald-50 border border-emerald-200 px-2.5 py-0.5 text-[11px] font-semibold text-emerald-800">Bisa DP 50%</span>
+            </div>
+
+            <div class="space-y-2 text-xs">
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-slate-600">Layanan</span>
+                <span class="flex items-center gap-1.5 justify-end min-w-0">
+                  <img id="sumServiceImg" src="assets/cards/gi-if.png" alt="" width="24" height="24" class="h-6 w-6 rounded-md object-cover bg-slate-100 border border-border shrink-0" />
+                  <span id="sumServiceTitle" class="font-semibold text-right text-slate-900 truncate">-</span>
+                </span>
+              </div>
+              <div class="flex justify-between gap-2">
+                <span class="text-slate-600">Pilihan</span>
+                <span id="sumDetails" class="text-right text-slate-700">-</span>
+              </div>
+              <div class="flex justify-between gap-2">
+                <span class="text-slate-600">Pembayaran</span>
+                <span id="sumPayment" class="text-right text-slate-700">QRIS</span>
+              </div>
+              <div id="sumDiscountRow" class="hidden justify-between gap-2 text-emerald-800 font-semibold">
+                <span>Diskon Voucher</span>
+                <span id="sumDiscount" class="font-mono">-Rp 0</span>
+              </div>
+              <div class="border-t border-border pt-2.5 flex justify-between items-baseline">
+                <span class="text-slate-600">Total Harga</span>
+                <span id="sumTotal" class="font-mono text-sm font-bold text-slate-900">Rp 0</span>
+              </div>
+              <div class="rounded-xl bg-teal-50 border border-teal-200 p-3 flex justify-between items-center">
+                <span class="font-semibold text-teal-900">Bayar Sekarang</span>
+                <span id="sumPayNow" class="font-mono text-lg font-extrabold text-teal-800">Rp 0</span>
+              </div>
+            </div>
+
+            <button type="submit" class="btn-primary min-h-[44px] w-full text-sm">Lanjut ke Pembayaran</button>
+            <button type="button" onclick="openCustomJokiModal()" class="btn-outline w-full text-xs">Konsultasi Admin CS</button>
+          </div>
+        </aside>
+      </form>
+    </section>
+
+    <section id="viewTrack" class="hidden space-y-5">
+      <div class="rounded-2xl border border-border bg-white p-5 sm:p-6 flex flex-col md:flex-row md:items-center justify-between gap-5">
+        <div class="flex-1 space-y-3">
+          <h2 class="text-2xl sm:text-3xl font-bold tracking-tight text-slate-900">Cek Transaksi &amp; Order Room</h2>
+          <p class="text-sm text-slate-600">Masukkan kode Invoice (contoh prototype: <button type="button" onclick="fillDemoTrack('INV-842910')" class="tap-area font-mono font-semibold text-teal-800 underline cursor-pointer">INV-842910</button> atau <button type="button" onclick="fillDemoTrack('INV-842955')" class="tap-area font-mono font-semibold text-teal-800 underline cursor-pointer">INV-842955</button>) untuk melacak progress dan chat penjoki.</p>
+          <form onsubmit="trackOrderByCode(event)" class="flex flex-wrap gap-2 items-end">
+            <div class="flex-1 min-w-[200px]">
+              <label for="trackCodeInput" class="mb-1 block text-xs font-semibold text-slate-700">Nomor Invoice</label>
+              <input id="trackCodeInput" type="text" autocomplete="off" placeholder="Contoh: INV-842910" class="input-light w-full font-mono" />
+            </div>
+            <button type="submit" class="btn-primary px-5">Cek Status</button>
+          </form>
+        </div>
+        <img src="assets/mascot-run.png" alt="Maskot lacak order" width="96" height="96" class="hidden md:block h-24 w-24 object-contain shrink-0" />
+      </div>
+
+      <div id="trackResultBox" aria-live="polite" class="hidden"></div>
+
+      <div class="rounded-2xl border border-border bg-white p-5 sm:p-6 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <h3 class="text-base font-bold text-slate-900">Riwayat Transaksi Tersimpan</h3>
+          <span class="rounded bg-slate-100 border border-border px-2 py-0.5 text-[11px] font-semibold text-slate-700">Termasuk Contoh Data Prototype</span>
+        </div>
+        <div id="customerOrdersList" class="space-y-3"></div>
+      </div>
+    </section>
+
+    <section id="viewCalc" class="hidden space-y-6">
+      <div class="rounded-2xl border border-border bg-white p-5 sm:p-6 space-y-5">
+        <div class="flex flex-wrap items-center justify-between gap-3 border-b border-border pb-4">
+          <div class="flex items-center gap-3 min-w-0">
+            <img src="assets/mascot/mascot-calculator-think.png" alt="" width="45" height="72" loading="lazy" class="mascot-inline" />
+            <div class="min-w-0">
+              <h2 class="text-2xl sm:text-3xl font-bold tracking-tight text-slate-900">Kalkulator Joki IF &amp; Eksplorasi %</h2>
+              <p class="text-sm text-slate-600">Hitung estimasi biaya otomatis lalu lanjutkan ke halaman order.</p>
+            </div>
+          </div>
+          <div class="flex flex-wrap gap-1.5 bg-slate-100 p-1 rounded-xl border border-border" role="tablist" aria-label="Mode kalkulator">
+            <button type="button" role="tab" aria-selected="true" id="calcTabIf" onclick="switchCalcTab('if')" class="inline-flex items-center gap-1.5 min-h-[44px] sm:min-h-[36px] rounded-lg bg-teal-700 px-3 text-xs font-semibold text-white cursor-pointer">
+              <img src="assets/cards/gi-if.png" alt="" width="18" height="18" class="h-4 w-4 object-contain shrink-0" />
+              <span>Intertwined Fate (IF)</span>
+            </button>
+            <button type="button" role="tab" aria-selected="false" id="calcTabExp" onclick="switchCalcTab('explore')" class="inline-flex items-center gap-1.5 min-h-[44px] sm:min-h-[36px] rounded-lg px-3 text-xs font-semibold text-slate-700 cursor-pointer">
+              <img src="assets/cards/gi-compass.png" alt="" width="18" height="18" class="h-4 w-4 object-contain shrink-0" />
+              <span>Eksplorasi %</span>
+            </button>
+            <button type="button" role="tab" aria-selected="false" id="calcTabBundle" onclick="switchCalcTab('bundle')" class="inline-flex items-center gap-1.5 min-h-[44px] sm:min-h-[36px] rounded-lg px-3 text-xs font-semibold text-slate-700 cursor-pointer">
+              <img src="assets/cards/gi-primogem.png" alt="" width="18" height="18" class="h-4 w-4 object-contain shrink-0" />
+              <span>Borongan Multi-Paket</span>
+            </button>
+          </div>
+        </div>
+
+        <div id="calcPanelIf" class="grid gap-4 sm:grid-cols-2 lg:grid-cols-12 items-end">
+          <div class="min-w-0 lg:col-span-4">
+            <label for="calcIfSpeed" class="mb-1 block text-xs font-semibold text-slate-700">Kecepatan</label>
+            <select id="calcIfSpeed" onchange="updateQuickCalc()" class="input-light w-full">
+              <option value="4000">IF Slow (Rp 4.000/IF)</option>
+              <option value="5000" selected>IF Express (Rp 5.000/IF)</option>
+              <option value="6000">IF Super Express (Rp 6.000/IF)</option>
+            </select>
+          </div>
+          <div class="min-w-0 lg:col-span-3">
+            <label for="calcIfQty" class="mb-1 flex items-center gap-1.5 text-xs font-semibold text-slate-700">
+              <img src="assets/cards/gi-if.png" alt="" width="18" height="18" class="h-4 w-4 object-contain shrink-0" />
+              <span>Jumlah IF: <strong id="calcIfQtyLabel" class="text-teal-800 tabular-nums">10 IF</strong></span>
+            </label>
+            <input id="calcIfQty" type="range" min="1" max="100" value="10" oninput="updateQuickCalc()" class="w-full accent-teal-700" />
+            <p class="mt-1 flex items-center gap-1 text-xs text-slate-600 tabular-nums">
+              <img src="assets/cards/gi-primogem.png" alt="" width="14" height="14" class="h-3.5 w-3.5 object-contain shrink-0" />
+              <span>Setara <strong id="calcIfPrimoLabel" class="text-slate-800">1.600 Primogem</strong></span>
+            </p>
+          </div>
+          <div class="min-w-0 lg:col-span-3 rounded-xl bg-teal-50 border border-teal-200 px-3.5 py-2.5 flex items-center gap-3">
+            <img src="assets/cards/gi-if.png" alt="Intertwined Fate" width="40" height="40" class="h-10 w-10 rounded-lg bg-slate-900 p-1 object-contain shrink-0" />
+            <div class="min-w-0">
+              <span class="block text-xs font-semibold text-teal-800">Estimasi Total</span>
+              <span id="calcIfResult" class="tabular-nums text-lg font-bold text-teal-900">Rp 50.000</span>
+            </div>
+          </div>
+          <button type="button" onclick="orderFromCalculator('if')" class="btn-primary min-h-[44px] w-full lg:col-span-2">Pesan IF</button>
+        </div>
+
+        <div id="calcPanelExp" class="hidden grid gap-4 sm:grid-cols-2 lg:grid-cols-12 items-end">
+          <div class="min-w-0 lg:col-span-4">
+            <label for="calcExpRegion" class="mb-1 block text-xs font-semibold text-slate-700">Region</label>
+            <select id="calcExpRegion" onchange="updateQuickCalc()" class="input-light w-full">
+              <option value="1500">Mondstadt / Liyue (Rp 1.5K/1%)</option>
+              <option value="2000" selected>Inazuma - Nod-Krai (Rp 2K/1%)</option>
+            </select>
+          </div>
+          <div class="min-w-0 lg:col-span-3">
+            <label for="calcExpPct" class="mb-1 flex items-center gap-1.5 text-xs font-semibold text-slate-700">
+              <img src="assets/cards/gi-compass.png" alt="" width="18" height="18" class="h-4 w-4 object-contain shrink-0" />
+              <span>Target: <strong id="calcExpPctLabel" class="text-teal-800 tabular-nums">30%</strong></span>
+            </label>
+            <input id="calcExpPct" type="range" min="5" max="100" step="5" value="30" oninput="updateQuickCalc()" class="w-full accent-teal-700" />
+          </div>
+          <div class="min-w-0 lg:col-span-3 rounded-xl bg-teal-50 border border-teal-200 px-3.5 py-2.5 flex items-center gap-3">
+            <img id="calcExpThumb" src="assets/cards/gi-natlan.png" alt="Preview map region" width="44" height="44" class="h-11 w-11 rounded-lg object-cover border border-teal-200 shrink-0" />
+            <div class="min-w-0">
+              <span class="block text-xs font-semibold text-teal-800">Estimasi Total</span>
+              <span id="calcExpResult" class="tabular-nums text-lg font-bold text-teal-900">Rp 60.000</span>
+            </div>
+          </div>
+          <button type="button" onclick="orderFromCalculator('explore')" class="btn-primary min-h-[44px] w-full lg:col-span-2">Pesan Explore</button>
+        </div>
+
+        <div id="calcPanelBundle" class="hidden space-y-4">
+          <p class="text-xs text-slate-700">Centang 2 paket atau lebih untuk mendapatkan <strong>Diskon Borongan 5%</strong> dan checkout dalam satu pesanan:</p>
+          <div id="bundleCalcList" class="grid gap-2 sm:grid-cols-2 max-h-72 overflow-y-auto pr-1"></div>
+          <div class="rounded-xl border border-teal-200 bg-teal-50 p-4 flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <span id="bundleCalcCount" class="block text-xs font-semibold text-teal-900">0 paket dipilih</span>
+              <div class="flex items-baseline gap-2">
+                <span id="bundleCalcTotal" class="font-mono text-xl font-extrabold text-teal-900">Rp 0</span>
+                <span id="bundleCalcDiscTag" class="hidden rounded-full bg-emerald-700 px-2 py-0.5 text-[11px] font-bold text-white">Hemat 5%</span>
+              </div>
+            </div>
+            <button type="button" onclick="orderFromMultiBundle()" class="btn-primary min-h-[44px] px-6">Pesan Paket Borongan</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="viewPricelist" class="hidden space-y-5">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <span class="text-xs font-semibold uppercase tracking-wider text-teal-800">Format Promosi Media Sosial</span>
+          <h2 class="text-2xl sm:text-3xl font-bold tracking-tight text-slate-900">Mode Pricelist Poster Safavin Store</h2>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <div class="flex gap-1 bg-white border border-border p-1 rounded-xl" role="tablist" aria-label="Pilih kategori poster">
+            <button type="button" role="tab" aria-selected="true" data-ptab="promo" onclick="setPosterTab('promo')" class="poster-tab inline-flex items-center gap-1.5 min-h-[44px] sm:min-h-[36px] rounded-lg bg-teal-700 text-white px-3 text-xs font-semibold cursor-pointer">
+              <img src="assets/cards/gi-primogem.png" alt="" width="16" height="16" class="h-4 w-4 object-contain shrink-0" />
+              <span>Promo</span>
+            </button>
+            <button type="button" role="tab" aria-selected="false" data-ptab="genshin" onclick="setPosterTab('genshin')" class="poster-tab inline-flex items-center gap-1.5 min-h-[44px] sm:min-h-[36px] rounded-lg text-slate-700 px-3 text-xs font-semibold cursor-pointer">
+              <img src="assets/games/genshin-icon.png" alt="" width="16" height="16" class="h-4 w-4 rounded object-cover shrink-0" />
+              <span>Genshin</span>
+            </button>
+            <button type="button" role="tab" aria-selected="false" data-ptab="hsr" onclick="setPosterTab('hsr')" class="poster-tab inline-flex items-center gap-1.5 min-h-[44px] sm:min-h-[36px] rounded-lg text-slate-700 px-3 text-xs font-semibold cursor-pointer">
+              <img src="assets/games/hsr-icon.png" alt="" width="16" height="16" class="h-4 w-4 rounded object-cover shrink-0" />
+              <span>HSR</span>
+            </button>
+          </div>
+          <button type="button" onclick="copyPricelistText()" class="btn-dark px-4 text-xs">Salin Teks</button>
+          <a href="banner-studio.html" class="btn-primary px-4 text-xs no-underline">Buka Banner Studio HD</a>
+        </div>
+      </div>
+      <div id="posterCanvasWrap" class="poster-canvas p-5 sm:p-8 mx-auto max-w-4xl space-y-6"></div>
+    </section>
+
+    <section id="viewFaq" class="hidden space-y-5">
+      <div class="rounded-2xl border border-border bg-white p-5 sm:p-6 space-y-4">
+        <div class="flex items-center gap-3">
+          <img src="assets/mascot/mascot-shield-safe.png" alt="" width="57" height="72" loading="lazy" class="mascot-inline" />
+          <h2 class="min-w-0 text-2xl sm:text-3xl font-bold tracking-tight text-slate-900">Alur Pemesanan &amp; Ketentuan Keamanan</h2>
+        </div>
+        <div class="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
+          <div class="rounded-xl bg-slate-50 p-4 border border-border space-y-1.5">
+            <span class="inline-flex h-7 w-7 items-center justify-center rounded-lg bg-teal-700 text-xs font-bold text-white">1</span>
+            <h3 class="text-base font-semibold text-slate-900">Pilih Paket</h3>
+            <p class="text-sm text-slate-700 leading-relaxed">Buka layanan dari katalog, tentukan varian dan kecepatan pengerjaan, lalu lihat total biaya.</p>
+          </div>
+          <div class="rounded-xl bg-slate-50 p-4 border border-border space-y-1.5">
+            <span class="inline-flex h-7 w-7 items-center justify-center rounded-lg bg-sky-700 text-xs font-bold text-white">2</span>
+            <h3 class="text-base font-semibold text-slate-900">Isi UID &amp; Jam Main</h3>
+            <p class="text-sm text-slate-700 leading-relaxed">Cantumkan UID, server, metode login, dan jadwal main harian agar penjoki tidak bentrok login.</p>
+          </div>
+          <div class="rounded-xl bg-slate-50 p-4 border border-border space-y-1.5">
+            <span class="inline-flex h-7 w-7 items-center justify-center rounded-lg bg-violet-700 text-xs font-bold text-white">3</span>
+            <h3 class="text-base font-semibold text-slate-900">Bayar &amp; Upload Bukti</h3>
+            <p class="text-sm text-slate-700 leading-relaxed">Pilih lunas, DP 50%, atau Rekber (itemku/GTNest), lalu unggah bukti bayar untuk verifikasi Admin CS.</p>
+          </div>
+          <div class="rounded-xl bg-slate-50 p-4 border border-border space-y-1.5">
+            <span class="inline-flex h-7 w-7 items-center justify-center rounded-lg bg-emerald-700 text-xs font-bold text-white">4</span>
+            <h3 class="text-base font-semibold text-slate-900">Pantau di Order Room</h3>
+            <p class="text-sm text-slate-700 leading-relaxed">Cek indikator Login/Logout penjoki, checklist progress, dan konfirmasi selesai setelah mengecek akun.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="rounded-2xl border border-border bg-white p-5 sm:p-6 space-y-3">
+        <h3 class="text-lg font-bold text-slate-900">Garansi 3 Hari</h3>
+        <p class="text-sm text-slate-700 leading-relaxed">Garansi mulai berlaku saat progress order mencapai 100%. Kamu punya waktu 3 hari untuk mengecek akun dan mencocokkannya dengan pesanan. Khusus endgame, jumlah bintang tergantung karakter dan build akun, jadi full star tidak dijamin.</p>
+        <div class="grid gap-3 md:grid-cols-2">
+          <div class="rounded-xl bg-slate-50 p-4 border border-border space-y-1.5">
+            <p class="text-sm font-semibold text-slate-900">Hasilnya belum sesuai</p>
+            <p class="text-sm text-slate-700 leading-relaxed">Buka Order Room lalu tekan Lapor Kendala. Admin CS akan meminta penjoki mengecek ulang pengerjaannya.</p>
+          </div>
+          <div class="rounded-xl bg-slate-50 p-4 border border-border space-y-1.5">
+            <p class="text-sm font-semibold text-slate-900">Hasilnya sudah sesuai</p>
+            <p class="text-sm text-slate-700 leading-relaxed">Tekan Konfirmasi Selesai, lunasi sisa DP kalau ada, lalu ganti password sementara.</p>
+          </div>
+        </div>
+        <p class="text-sm font-semibold text-amber-900">Cek akun dulu sebelum konfirmasi, karena tombol Lapor Kendala hilang setelah kamu menekan Konfirmasi Selesai.</p>
+      </div>
+
+      <div class="grid gap-4 md:grid-cols-2">
+        <div class="rounded-2xl border border-border bg-white p-5 space-y-2">
+          <div class="flex items-center gap-2 text-emerald-800">
+            <svg aria-hidden="true" class="sv-icon sv-icon--safe" viewBox="0 0 24 24"><use href="#sv-gamepad-manual"/></svg>
+            <h3 class="text-base font-semibold text-slate-900">100% Manual Hand-Play &amp; SOP Password</h3>
+          </div>
+          <p class="text-sm text-slate-700 leading-relaxed">Seluruh pesanan dikerjakan manual oleh tim Safavin (Alvin, Fariz, Sandi, dan Raka) tanpa cheat atau script. Pembeli disarankan memakai password sementara selama pengerjaan dan menggantinya setelah pesanan dikonfirmasi selesai.</p>
+        </div>
+        <div class="rounded-2xl border border-border bg-white p-5 space-y-2">
+          <div class="flex items-center gap-2 text-amber-800">
+            <svg aria-hidden="true" class="h-5 w-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" x2="12" y1="8" y2="12"/><line x1="12" x2="12.01" y1="16" y2="16"/></svg>
+            <h3 class="text-base font-semibold text-slate-900">Ketentuan Eksplorasi &amp; Intertwined Fate</h3>
+          </div>
+          <p class="text-sm text-slate-700 leading-relaxed">Harga eksplorasi belum termasuk World Quest prasyarat (+Rp 10.000/WQ kecuali yang sudah tertera pada paket bundling). Untuk joki IF, akun dengan progress Sumeru ke bawah belum dapat kami proses.</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="viewWorkerDashboard" class="hidden space-y-6">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <span class="text-xs font-bold uppercase tracking-wider text-violet-700">Role: Penjoki / Worker</span>
+          <h2 class="flex items-center gap-2 text-2xl font-bold text-slate-900"><svg aria-hidden="true" class="sv-icon sv-icon--lg sv-icon--brand" viewBox="0 0 24 24"><use href="#sv-worker-checklist"/></svg><span>Dashboard Tugas Penjoki</span></h2>
+        </div>
+        <div class="w-full sm:w-auto">
+          <label for="workerIdentitySelect" class="sr-only">Pilih identitas penjoki</label>
+          <select id="workerIdentitySelect" onchange="renderWorkerDashboard()" class="input-light max-w-full w-full sm:w-auto">
+            <option value="Alvin (Founder / Genshin & HSR)">Penjoki: Alvin (Founder)</option>
+            <option value="Fariz (Founder / Genshin)">Penjoki: Fariz (Founder)</option>
+            <option value="Sandi (Founder / HSR)">Penjoki: Sandi (Founder)</option>
+            <option value="Raka (Partner Worker)">Penjoki: Raka (Partner)</option>
+          </select>
+        </div>
+      </div>
+      <div id="workerStats" class="grid gap-4 sm:grid-cols-3"></div>
+      <div class="rounded-2xl border border-border bg-white p-5 sm:p-6 space-y-4">
+        <h3 class="text-base font-bold text-slate-900">Antrian &amp; Tugas Aktif</h3>
+        <div id="workerOrdersList" class="space-y-4"></div>
+      </div>
+    </section>
+
+    <section id="viewAdminDashboard" class="hidden space-y-6">
+      <div>
+        <span class="text-xs font-bold uppercase tracking-wider text-sky-700">Role: Admin CS / Kasir</span>
+        <h2 class="flex items-center gap-2 text-2xl font-bold text-slate-900"><svg aria-hidden="true" class="sv-icon sv-icon--lg sv-icon--brand" viewBox="0 0 24 24"><use href="#sv-admin-verify"/></svg><span>Verifikasi Pembayaran &amp; Assign Penjoki</span></h2>
+      </div>
+      <div id="adminStats" class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4"></div>
+      <div class="rounded-2xl border border-border bg-white p-5 sm:p-6 space-y-4">
+        <h3 class="text-base font-bold text-slate-900">Semua Order Masuk</h3>
+        <div id="adminOrdersList" class="space-y-4"></div>
+      </div>
+    </section>
+
+    <section id="viewOwnerDashboard" class="hidden space-y-6">
+      <div>
+        <span class="text-xs font-bold uppercase tracking-wider text-amber-800">Role: Owner / Super Admin (Alvin, Fariz, Sandi)</span>
+        <h2 class="flex items-center gap-2 text-2xl font-bold text-slate-900"><svg aria-hidden="true" class="sv-icon sv-icon--lg sv-icon--brand" viewBox="0 0 24 24"><use href="#sv-owner-revenue"/></svg><span>Dashboard Owner</span></h2>
+      </div>
+      <div role="tablist" aria-label="Menu dashboard Owner" class="flex flex-wrap gap-2">
+        <button type="button" role="tab" id="ownerTab-report" aria-selected="true" aria-controls="ownerPanel-report" data-tab="report" onclick="switchOwnerTab('report')" class="owner-tab btn-primary px-3.5 text-xs sm:text-sm rounded-full whitespace-nowrap">Laporan</button>
+        <button type="button" role="tab" id="ownerTab-catalog" aria-selected="false" aria-controls="ownerPanel-catalog" data-tab="catalog" onclick="switchOwnerTab('catalog')" class="owner-tab btn-outline px-3.5 text-xs sm:text-sm rounded-full whitespace-nowrap">Katalog &amp; Promo</button>
+        <button type="button" role="tab" id="ownerTab-settings" aria-selected="false" aria-controls="ownerPanel-settings" data-tab="settings" onclick="switchOwnerTab('settings')" class="owner-tab btn-outline px-3.5 text-xs sm:text-sm rounded-full whitespace-nowrap">Pengaturan Toko</button>
+      </div>
+
+      <div id="ownerPanel-report" role="tabpanel" aria-labelledby="ownerTab-report" class="space-y-6">
+      <div id="ownerStats" class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4"></div>
+      <div class="grid gap-6 lg:grid-cols-2">
+        <div class="rounded-2xl border border-border bg-white p-5 sm:p-6 space-y-3">
+          <h3 class="text-base font-bold text-slate-900">Kas Store (30%): Bagi Hasil 3 Founder</h3>
+          <p class="text-xs text-slate-600">70% untuk komisi penjoki, 30% kas store (dibagi rata Alvin, Fariz, Sandi).</p>
+          <div id="ownerProfitGrid" class="grid gap-2.5 sm:grid-cols-3 pt-1"></div>
+        </div>
+        <div class="rounded-2xl border border-border bg-white p-5 sm:p-6 space-y-3">
+          <h3 class="text-base font-bold text-slate-900">Rekap Komisi Penjoki (70%)</h3>
+          <p class="text-xs text-slate-600">Dihitung dari order terbayar yang di-assign ke masing-masing penjoki.</p>
+          <div id="ownerWorkerCommGrid" class="space-y-2 pt-1"></div>
+        </div>
+      </div>
+        <button type="button" onclick="exportOrdersCSV()" class="btn-dark px-4 text-xs">Export Laporan CSV</button>
+      </div>
+
+      <div id="ownerPanel-catalog" role="tabpanel" aria-labelledby="ownerTab-catalog" class="hidden space-y-6">
+      <div class="rounded-2xl border border-border bg-white p-5 sm:p-6 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <h3 class="text-base font-bold text-slate-900">Manajemen Harga &amp; Status Katalog (Live)</h3>
+          <button type="button" id="svcAddBtn" onclick="openServiceForm()" class="btn-primary px-3.5 text-xs">Tambah Layanan</button>
+        </div>
+        <form id="svcForm" onsubmit="saveService(event)" class="hidden rounded-xl border border-border bg-slate-50 p-4 space-y-3.5">
+          <h4 id="svcFormTitle" class="text-sm font-bold text-slate-900">Layanan Baru</h4>
+          <div class="grid gap-3 sm:grid-cols-2">
+            <div>
+              <label for="svcTitle" class="mb-1 block text-xs font-semibold text-slate-700">Nama layanan *</label>
+              <input id="svcTitle" type="text" required maxlength="80" autocomplete="off" class="input-light w-full" />
+            </div>
+            <div>
+              <label for="svcPrice" class="mb-1 block text-xs font-semibold text-slate-700">Harga (Rp) *</label>
+              <input id="svcPrice" type="number" inputmode="numeric" required min="1000" step="500" class="input-light w-full font-mono" />
+            </div>
+            <div>
+              <label for="svcGame" class="mb-1 block text-xs font-semibold text-slate-700">Game</label>
+              <select id="svcGame" onchange="renderServiceImagePreview()" class="input-light w-full">
+                <option value="genshin">Genshin Impact</option>
+                <option value="hsr">Honkai: Star Rail</option>
+              </select>
+            </div>
+            <div>
+              <label for="svcCategory" class="mb-1 block text-xs font-semibold text-slate-700">Kategori</label>
+              <select id="svcCategory" class="input-light w-full">
+                <option value="Eksplorasi">Eksplorasi</option>
+                <option value="Rawat Akun">Rawat Akun</option>
+                <option value="Endgame">Endgame</option>
+                <option value="Quest &amp; Event">Quest &amp; Event</option>
+                <option value="Intertwined Fate">Intertwined Fate</option>
+                <option value="Bundling &amp; Promo">Bundling &amp; Promo</option>
+              </select>
+            </div>
+          </div>
+          <div>
+            <label for="svcDesc" class="mb-1 block text-xs font-semibold text-slate-700">Deskripsi *</label>
+            <textarea id="svcDesc" required rows="3" maxlength="300" class="input-light w-full"></textarea>
+          </div>
+          <div class="grid gap-3 sm:grid-cols-2">
+            <div class="space-y-3">
+              <div>
+                <label for="svcEta" class="mb-1 block text-xs font-semibold text-slate-700">Estimasi pengerjaan (opsional)</label>
+                <input id="svcEta" type="text" maxlength="30" autocomplete="off" placeholder="Contoh: 1-2 Hari" class="input-light w-full" />
+              </div>
+              <div>
+                <label for="svcImage" class="mb-1 block text-xs font-semibold text-slate-700">Gambar</label>
+                <input id="svcImage" type="file" accept="image/*" onchange="handleServiceImage(event)" class="file-input block w-full text-xs text-slate-700 cursor-pointer" />
+              </div>
+              <button type="button" id="svcImageRemove" onclick="removeServiceImage()" class="btn-outline hidden px-3 text-xs">Hapus Gambar</button>
+            </div>
+            <div>
+              <span class="mb-1 block text-xs font-semibold text-slate-700">Tampilan gambar di katalog</span>
+              <img id="svcPreview" src="assets/cards/gi-mondstadt.png" alt="Pratinjau gambar layanan" width="320" height="144" class="service-preview rounded-xl border border-border object-cover" />
+            </div>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <button type="submit" class="btn-primary px-4 text-xs">Simpan Layanan</button>
+            <button type="button" onclick="closeServiceForm()" class="btn-outline px-4 text-xs">Batal</button>
+            <p id="svcStatus" role="status" class="text-xs font-semibold text-slate-600"></p>
+          </div>
+        </form>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left text-xs sm:text-sm">
+            <thead>
+              <tr class="border-b border-border text-slate-700">
+                <th scope="col" class="py-2.5 pr-3">Paket</th>
+                <th scope="col" class="py-2.5 pr-3 hidden sm:table-cell">Game</th>
+                <th scope="col" class="py-2.5 pr-3">Harga (Rp)</th>
+                <th scope="col" class="py-2.5 text-right">Status</th>
+              </tr>
+            </thead>
+            <tbody id="ownerCatalogTable" class="divide-y divide-border"></tbody>
+          </table>
+        </div>
+      </div>
+      <div class="rounded-2xl border border-border bg-white p-5 sm:p-6 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <h3 class="text-base font-bold text-slate-900">Kelola Kode Promo / Voucher</h3>
+          <form onsubmit="ownerAddVoucher(event)" class="flex flex-wrap gap-2 items-end">
+            <div>
+              <label for="newVoucherCode" class="sr-only">Kode promo baru</label>
+              <input id="newVoucherCode" type="text" required placeholder="KODE (PROMO5K)" class="input-light w-36 uppercase font-mono" />
+            </div>
+            <div>
+              <label for="newVoucherVal" class="sr-only">Nominal potongan Rp</label>
+              <input id="newVoucherVal" type="number" inputmode="numeric" required min="1000" step="1000" placeholder="Potongan Rp" class="input-light w-32 font-mono" />
+            </div>
+            <button type="submit" class="btn-primary px-3.5 text-xs">Tambah Voucher</button>
+          </form>
+        </div>
+        <div id="ownerVouchersList" class="grid gap-2.5 sm:grid-cols-3"></div>
+      </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <div class="flex items-center gap-2 rounded-xl border border-border bg-white px-3 py-1.5">
+            <label for="ownerPromoSlotsInput" class="text-xs font-semibold text-slate-700">Sisa Slot Promo:</label>
+            <input id="ownerPromoSlotsInput" type="number" inputmode="numeric" min="0" max="10" value="7" onchange="updatePromoSlots(this.value)" class="input-light w-16 text-center font-mono" />
+          </div>
+        </div>
+      </div>
+
+      <div id="ownerPanel-settings" role="tabpanel" aria-labelledby="ownerTab-settings" class="hidden">
+        <form id="storeSettingsForm" onsubmit="saveStoreSettings(event)" oninput="markSettingsDirty()" novalidate class="rounded-2xl border border-border bg-white p-4 sm:p-6 space-y-5">
+          <div class="space-y-1.5">
+            <h3 class="text-base font-bold text-slate-900">Pengaturan Toko</h3>
+            <p class="text-xs text-slate-600">Dipakai di halaman pembayaran dan semua tombol WhatsApp. Untuk sekarang hanya tersimpan di browser ini, jadi pembeli di HP lain belum melihatnya.</p>
+          </div>
+          <p id="setWarning"></p>
+          <div>
+            <label for="setWhatsapp" class="mb-1 block text-xs font-semibold text-slate-700">Nomor WhatsApp Admin</label>
+            <input id="setWhatsapp" type="tel" inputmode="tel" autocomplete="off" class="input-light w-full font-mono" />
+          </div>
+          <div class="space-y-2.5">
+            <h4 class="text-sm font-bold text-slate-900">Metode Pembayaran</h4>
+            <div id="setAccounts" class="grid gap-3 md:grid-cols-2 items-start"></div>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <button type="submit" class="btn-primary px-4 text-xs">Simpan Pengaturan</button>
+            <button type="button" onclick="renderStoreSettings()" class="btn-outline px-4 text-xs">Batalkan Perubahan</button>
+            <p id="setStatus" role="status" class="text-xs font-semibold text-slate-600"></p>
+          </div>
+        </form>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="mt-10 border-t border-border bg-white">
+    <div class="mx-auto max-w-6xl px-4 pt-7 pb-20 md:pb-7 space-y-5">
+      <div class="flex flex-col sm:flex-row items-center justify-between gap-5">
+        <div class="space-y-1.5 text-center sm:text-left">
+          <p class="text-lg font-bold tracking-tight text-slate-900">Safavin Store</p>
+          <p class="text-sm text-slate-600 max-w-md">Jasa Joki Genshin Impact &amp; Honkai: Star Rail 100% Manual Hand-Play oleh Alvin, Fariz, dan Sandi. Bayar lewat <span id="footerPayments">QRIS, SeaBank, DANA, ShopeePay</span>, DP 50%, atau Rekber.</p>
+          <div class="flex flex-wrap justify-center sm:justify-start gap-4 pt-1 text-xs font-semibold text-teal-800">
+            <button type="button" onclick="showCustomerPage('pricelist')" class="tap-area py-2 hover:underline cursor-pointer">Pricelist Poster</button>
+            <button type="button" onclick="showCustomerPage('faq')" class="tap-area py-2 hover:underline cursor-pointer">Garansi &amp; Alur</button>
+            <button type="button" onclick="openCustomJokiModal()" class="tap-area py-2 hover:underline cursor-pointer">Joki Custom</button>
+            <a href="banner-studio.html" class="tap-area py-2 hover:underline">Banner Studio Medsos</a>
+            <a href="galeri-aset.html" class="tap-area py-2 hover:underline">Galeri Maskot</a>
+            <a href="design-system.html" class="tap-area py-2 hover:underline">Design System Kit</a>
+          </div>
+        </div>
+        <img src="assets/mascot-thumbsup.png" alt="Maskot Safavin Store memberi jempol" width="80" height="80" class="h-20 w-20 object-contain" />
+      </div>
+
+      <div class="border-t border-border pt-4 flex flex-wrap items-center justify-between gap-3 text-xs text-slate-600">
+        <span>© 2026 Safavin Store: Prototype Storefront &amp; 4-Role Dashboard</span>
+        <div class="flex items-center gap-2">
+          <label for="roleSwitcherSelect" class="font-semibold text-slate-700">Mode Demo Role:</label>
+          <select id="roleSwitcherSelect" onchange="switchRole(this.value)" class="input-light font-semibold bg-slate-50">
+            <option value="customer">1. Customer (Pembeli)</option>
+            <option value="worker">2. Penjoki / Worker</option>
+            <option value="admin">3. Admin CS / Kasir</option>
+            <option value="owner">4. Owner (Founder)</option>
+          </select>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <button id="floatingChatBtn" type="button" onclick="openCustomJokiModal()" class="fixed bottom-20 md:bottom-5 right-3 md:right-5 z-40 flex items-center gap-2 rounded-full border-2 border-teal-700 bg-white pl-1.5 pr-4 py-1.5 min-h-[44px] text-xs font-bold text-slate-900 shadow-lg hover:bg-teal-50 cursor-pointer">
+    <img src="assets/mascot-wave.png" alt="" width="32" height="32" class="h-8 w-8 rounded-full bg-teal-50 object-contain" />
+    <span>Chat Admin</span>
+  </button>
+
+  <div id="mobileOrderStickyBar" class="hidden fixed bottom-0 inset-x-0 z-50 border-t border-border bg-white px-4 pt-3 mobile-sticky-order shadow-[0_-6px_20px_rgba(15,23,42,0.08)] lg:hidden">
+    <div class="flex items-center justify-between gap-3 max-w-xl mx-auto">
+      <div>
+        <span class="block text-[11px] font-semibold uppercase tracking-wider text-slate-600">Bayar Sekarang</span>
+        <span id="mobileStickyPayNow" class="font-mono text-base font-extrabold text-teal-800">Rp 0</span>
+      </div>
+      <button type="submit" form="orderPageForm" class="btn-primary min-h-[44px] px-5 text-sm flex-1 max-w-[230px]">
+        Lanjut ke Pembayaran
+      </button>
+    </div>
+  </div>
+
+  <nav id="mobileBottomNav" aria-label="Navigasi Mobile" class="mobile-bottom-nav md:hidden grid grid-cols-4 min-h-[64px] px-2">
+    <button type="button" data-mnav="home" aria-current="page" onclick="showCustomerPage('home')" class="mnav-btn flex flex-col items-center justify-center gap-1 py-2 text-[11px] font-semibold text-teal-800 cursor-pointer">
+      <svg aria-hidden="true" class="sv-icon" viewBox="0 0 24 24"><use href="#sv-joki-catalog"/></svg>
+      <span>Joki</span>
+    </button>
+    <button type="button" data-mnav="track" onclick="showCustomerPage('track')" class="mnav-btn flex flex-col items-center justify-center gap-1 py-2 text-[11px] font-medium text-slate-600 cursor-pointer">
+      <svg aria-hidden="true" class="sv-icon" viewBox="0 0 24 24"><use href="#sv-track-order"/></svg>
+      <span>Cek Order</span>
+    </button>
+    <button type="button" data-mnav="calc" onclick="showCustomerPage('calc')" class="mnav-btn flex flex-col items-center justify-center gap-1 py-2 text-[11px] font-medium text-slate-600 cursor-pointer">
+      <svg aria-hidden="true" class="sv-icon" viewBox="0 0 24 24"><use href="#sv-calculator"/></svg>
+      <span>Kalkulator</span>
+    </button>
+    <button type="button" data-mnav="pricelist" onclick="showCustomerPage('pricelist')" class="mnav-btn flex flex-col items-center justify-center gap-1 py-2 text-[11px] font-medium text-slate-600 cursor-pointer">
+      <svg aria-hidden="true" class="sv-icon" viewBox="0 0 24 24"><use href="#sv-pricelist-poster"/></svg>
+      <span>Pricelist</span>
+    </button>
+  </nav>
+
+  <div id="invoiceModal" role="dialog" aria-modal="true" aria-labelledby="invoiceModalTitle" class="modal-backdrop fixed inset-0 z-50 hidden items-center justify-center p-4">
+    <div class="w-full max-w-md rounded-2xl border border-border bg-white shadow-2xl overflow-hidden flex flex-col max-h-[92vh]">
+      <div class="flex items-center justify-between border-b border-border bg-emerald-50 px-5 py-3.5">
+        <div class="flex items-center gap-2.5">
+          <img id="invoiceMascot" src="assets/mascot/mascot-hourglass-wait.png" alt="" width="44" height="54" class="mascot-invoice" />
+          <div>
+            <h3 id="invoiceModalTitle" class="text-sm font-bold text-slate-900">Selesaikan Pembayaran</h3>
+            <span class="inline-flex items-center gap-1 text-xs font-semibold text-rose-800">Batas Bayar: <strong id="invCountdown" class="font-mono">15:00</strong></span>
+          </div>
+        </div>
+        <button type="button" onclick="closeInvoiceModal()" aria-label="Tutup dialog pembayaran" class="btn-ghost min-w-[44px] sm:min-w-[36px] p-0">
+          <svg aria-hidden="true" class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+        </button>
+      </div>
+      <div class="flex-1 overflow-y-auto px-5 py-4 space-y-4">
+        <div class="rounded-xl border border-border bg-slate-50 p-3.5 space-y-1.5 text-xs">
+          <div class="flex justify-between"><span class="text-slate-600">No. Invoice</span><span id="invId" class="font-mono font-bold text-slate-900">-</span></div>
+          <div class="flex justify-between"><span class="text-slate-600">UID / Server</span><span id="invUidServer" class="font-mono">-</span></div>
+          <div class="flex justify-between"><span class="text-slate-600">Metode &amp; Skema</span><span id="invPayment" class="text-right font-medium">-</span></div>
+          <div class="border-t border-border pt-2 flex justify-between font-bold text-sm">
+            <span>Bayar Sekarang</span>
+            <span id="invPayNow" class="font-mono text-emerald-800">Rp 0</span>
+          </div>
+        </div>
+        <div id="invPayBox" class="rounded-xl border border-teal-200 bg-teal-50 p-4 text-center space-y-2"></div>
+        <div class="rounded-xl border border-dashed border-slate-500 bg-slate-50 p-3.5 space-y-2">
+          <div class="flex items-center justify-between gap-2">
+            <label for="invProofFile" class="text-xs font-bold text-slate-900">Upload Bukti Transfer / QRIS</label>
+            <span id="invProofStatus" class="text-xs font-medium text-slate-600">Belum diupload</span>
+          </div>
+          <input id="invProofFile" type="file" accept="image/*" onchange="handleProofUpload(event)" class="block w-full text-xs text-slate-700 file:mr-2 file:rounded-lg file:border-0 file:bg-teal-700 file:px-3 file:py-2 file:text-xs file:font-semibold file:text-white hover:file:bg-teal-800 cursor-pointer" />
+          <img id="invProofPreview" src="" alt="Preview bukti transfer" width="160" height="112" class="hidden max-h-28 mx-auto rounded-lg border border-border object-contain" />
+        </div>
+        <button type="button" id="invOpenRoomBtn" class="btn-primary w-full"><svg aria-hidden="true" class="sv-icon sv-icon--on-brand" viewBox="0 0 24 24"><use href="#sv-order-room-chat"/></svg>Masuk Order Room (Chat Penjoki)</button>
+        <div class="grid grid-cols-2 gap-2">
+          <a id="invWaLink" href="#" target="_blank" rel="noopener noreferrer" class="btn-outline text-xs no-underline">Konfirmasi WA</a>
+          <button type="button" onclick="copyInvoiceText()" class="btn-outline text-xs">Salin Format Order</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="proofPreviewModal" role="dialog" aria-modal="true" aria-labelledby="proofPreviewTitle" class="modal-backdrop fixed inset-0 z-50 hidden items-center justify-center p-4" onclick="closeProofPreviewModal()">
+    <div class="w-full max-w-md rounded-2xl border border-border bg-white p-4 shadow-2xl space-y-3" onclick="event.stopPropagation()">
+      <div class="flex items-center justify-between">
+        <h3 id="proofPreviewTitle" class="text-sm font-bold text-slate-900">Bukti Pembayaran</h3>
+        <button type="button" onclick="closeProofPreviewModal()" aria-label="Tutup preview bukti pembayaran" class="btn-ghost min-w-[44px] sm:min-w-[36px] p-0">
+          <svg aria-hidden="true" class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+        </button>
+      </div>
+      <img id="proofPreviewImg" src="" alt="Foto bukti transfer pembeli" width="400" height="400" class="max-h-[65vh] w-full rounded-xl border border-border object-contain bg-slate-50" />
+    </div>
+  </div>
+
+  <div id="reviewModal" role="dialog" aria-modal="true" aria-labelledby="reviewModalTitle" class="modal-backdrop fixed inset-0 z-50 hidden items-center justify-center p-4">
+    <div class="w-full max-w-md rounded-2xl border border-border bg-white p-6 shadow-2xl space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 id="reviewModalTitle" class="text-base font-bold text-slate-900">Beri Rating &amp; Ulasan</h3>
+        <button type="button" onclick="closeReviewModal()" aria-label="Tutup dialog ulasan" class="btn-ghost min-w-[44px] sm:min-w-[36px] p-0">
+          <svg aria-hidden="true" class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+        </button>
+      </div>
+      <p id="reviewOrderMeta" class="text-xs text-slate-600">Ulasanmu akan langsung tampil di Storefront.</p>
+      <form onsubmit="submitOrderReview(event)" class="space-y-4">
+        <div class="flex items-center justify-center gap-2" role="group" aria-label="Pilih jumlah bintang">
+          <button type="button" onclick="setReviewRating(1)" aria-label="Rating 1 bintang" aria-pressed="true" class="review-star min-h-[44px] min-w-[44px] flex items-center justify-center text-amber-600 cursor-pointer"><svg aria-hidden="true" class="h-8 w-8" viewBox="0 0 24 24" fill="currentColor"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg></button>
+          <button type="button" onclick="setReviewRating(2)" aria-label="Rating 2 bintang" aria-pressed="true" class="review-star min-h-[44px] min-w-[44px] flex items-center justify-center text-amber-600 cursor-pointer"><svg aria-hidden="true" class="h-8 w-8" viewBox="0 0 24 24" fill="currentColor"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg></button>
+          <button type="button" onclick="setReviewRating(3)" aria-label="Rating 3 bintang" aria-pressed="true" class="review-star min-h-[44px] min-w-[44px] flex items-center justify-center text-amber-600 cursor-pointer"><svg aria-hidden="true" class="h-8 w-8" viewBox="0 0 24 24" fill="currentColor"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg></button>
+          <button type="button" onclick="setReviewRating(4)" aria-label="Rating 4 bintang" aria-pressed="true" class="review-star min-h-[44px] min-w-[44px] flex items-center justify-center text-amber-600 cursor-pointer"><svg aria-hidden="true" class="h-8 w-8" viewBox="0 0 24 24" fill="currentColor"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg></button>
+          <button type="button" onclick="setReviewRating(5)" aria-label="Rating 5 bintang" aria-pressed="true" class="review-star min-h-[44px] min-w-[44px] flex items-center justify-center text-amber-600 cursor-pointer"><svg aria-hidden="true" class="h-8 w-8" viewBox="0 0 24 24" fill="currentColor"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg></button>
+        </div>
+        <div>
+          <label for="reviewCommentInput" class="mb-1 block text-xs font-semibold text-slate-700">Tulis Ulasan *</label>
+          <textarea id="reviewCommentInput" rows="3" required placeholder="Ceritakan pengalaman joki kamu di Safavin Store..." class="input-light w-full"></textarea>
+        </div>
+        <button type="submit" class="btn-primary w-full">Kirim Ulasan</button>
+      </form>
+    </div>
+  </div>
+
+  <div id="orderRoomModal" role="dialog" aria-modal="true" aria-labelledby="roomOrderId" class="modal-backdrop fixed inset-0 z-50 hidden items-center justify-center p-4">
+    <div class="w-full max-w-xl rounded-2xl border border-border bg-white shadow-2xl overflow-hidden flex flex-col max-h-[88vh]">
+      <div class="flex items-center justify-between border-b border-border bg-slate-900 px-5 py-4 text-white">
+        <div>
+          <div class="flex items-center gap-2">
+            <h3 id="roomOrderId" class="font-mono text-sm font-bold text-teal-300">INV-0000</h3>
+            <span id="roomStatusBadge" class="rounded-full bg-white/15 px-2.5 py-0.5 text-[11px] font-semibold">Status</span>
+          </div>
+          <p id="roomSubtitle" class="text-xs text-slate-300 mt-0.5">Order Room: Pembeli &amp; Penjoki</p>
+        </div>
+        <button type="button" onclick="closeOrderRoom()" aria-label="Tutup Order Room" class="rounded-lg min-h-[44px] min-w-[44px] sm:min-h-[36px] sm:min-w-[36px] flex items-center justify-center text-slate-200 hover:bg-white/10 hover:text-white cursor-pointer">
+          <svg aria-hidden="true" class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+        </button>
+      </div>
+      <div class="border-b border-border bg-slate-50 px-5 py-3.5 space-y-3">
+        <div id="roomLoginBanner" class="flex flex-wrap items-center justify-between gap-2 rounded-xl border px-3.5 py-2 text-xs"></div>
+        <div id="roomProtectBanner" class="hidden rounded-xl border border-amber-300 bg-amber-50 p-3 text-xs space-y-2"></div>
+        <div class="space-y-1.5">
+          <div class="flex items-center justify-between text-xs">
+            <span class="font-semibold text-slate-800">Penjoki: <strong id="roomWorkerName" class="text-teal-800">-</strong> <span id="roomPlaySchedule" class="text-xs font-normal text-slate-600"></span></span>
+            <span class="font-mono font-bold text-teal-800" id="roomProgressText">0%</span>
+          </div>
+          <div class="h-2 w-full overflow-hidden rounded-full bg-teal-100">
+            <div id="roomProgressBar" class="h-full rounded-full bg-teal-700 transition-all" style="width: 0%"></div>
+          </div>
+        </div>
+        <div class="space-y-1.5">
+          <span class="block text-xs font-bold uppercase tracking-wider text-slate-600">Checklist Progress Pengerjaan</span>
+          <div id="roomMilestonesList" class="grid gap-1.5 sm:grid-cols-2 max-h-28 overflow-y-auto"></div>
+        </div>
+      </div>
+      <div id="roomMessages" class="flex-1 overflow-y-auto bg-slate-50 p-5 space-y-3"></div>
+      <form onsubmit="sendRoomMessage(event)" class="border-t border-border bg-white p-3.5 flex gap-2 items-center">
+        <label for="roomMsgInput" class="sr-only">Tulis pesan Order Room</label>
+        <input id="roomMsgInput" type="text" required placeholder="Tulis pesan untuk penjoki atau pembeli..." class="input-light flex-1" />
+        <button type="submit" class="btn-primary px-4">Kirim</button>
+      </form>
+    </div>
+  </div>
+
+  <div id="authModal" role="dialog" aria-modal="true" aria-labelledby="authModalTitle" class="modal-backdrop fixed inset-0 z-50 hidden items-center justify-center p-4">
+    <div class="w-full max-w-sm rounded-2xl border border-border bg-white p-6 shadow-2xl space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 id="authModalTitle" class="text-base font-bold text-slate-900">Masuk ke Safavin Store</h3>
+        <button type="button" onclick="closeAuthModal()" aria-label="Tutup dialog login" class="btn-ghost min-w-[44px] sm:min-w-[36px] p-0">
+          <svg aria-hidden="true" class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+        </button>
+      </div>
+      <p class="text-xs text-slate-700 leading-relaxed">Masuk untuk menyimpan riwayat order, melihat poin member prototype, dan membuka <strong>Order Room Chat</strong>.</p>
+      <button type="button" onclick="simulateGoogleLogin()" class="btn-outline w-full">
+        <svg aria-hidden="true" class="h-4 w-4" viewBox="0 0 24 24"><path fill="#4285F4" d="M23.5 12.3c0-.8-.1-1.6-.2-2.4H12v4.5h6.5c-.3 1.5-1.1 2.8-2.4 3.6v3h3.9c2.3-2.1 3.5-5.2 3.5-8.7z"/><path fill="#34A853" d="M12 24c3.2 0 6-1.1 8-3l-3.9-3c-1.1.7-2.5 1.2-4.1 1.2-3.1 0-5.8-2.1-6.8-5H1.2v3.1C3.2 21.3 7.3 24 12 24z"/><path fill="#FBBC05" d="M5.2 14.2c-.2-.7-.4-1.4-.4-2.2s.1-1.5.4-2.2V6.7H1.2C.4 8.3 0 10.1 0 12s.4 3.7 1.2 5.3l4-3.1z"/><path fill="#EA4335" d="M12 4.8c1.8 0 3.3.6 4.6 1.8l3.4-3.4C18 1.2 15.2 0 12 0 7.3 0 3.2 2.7 1.2 6.7l4 3.1c1-2.9 3.7-5 6.8-5z"/></svg>
+        <span>Lanjutkan dengan Google</span>
+      </button>
+      <div class="relative py-1 text-center text-xs text-slate-600">
+        <span class="bg-white px-2 relative z-10">atau masuk pakai email</span>
+        <div class="absolute inset-x-0 top-1/2 h-px bg-border"></div>
+      </div>
+      <form onsubmit="simulateEmailLogin(event)" class="space-y-3">
+        <div>
+          <label for="authEmailInput" class="mb-1 block text-xs font-semibold text-slate-700">Email *</label>
+          <input id="authEmailInput" type="email" autocomplete="email" required placeholder="email@example.com" class="input-light w-full" />
+        </div>
+        <div>
+          <label for="authNameInput" class="mb-1 block text-xs font-semibold text-slate-700">Nama Panggilan *</label>
+          <input id="authNameInput" type="text" autocomplete="name" required placeholder="Nama kamu" class="input-light w-full" />
+        </div>
+        <button type="submit" class="btn-primary w-full">Masuk / Buat Akun</button>
+      </form>
+    </div>
+  </div>
+
+  <div id="memberModal" role="dialog" aria-modal="true" aria-labelledby="memberName" class="modal-backdrop fixed inset-0 z-50 hidden items-center justify-center p-4">
+    <div class="w-full max-w-md rounded-2xl border border-border bg-white shadow-2xl overflow-hidden">
+      <div class="bg-slate-900 px-6 py-5 text-white flex items-center justify-between">
+        <div>
+          <span class="text-xs font-semibold text-teal-300 uppercase tracking-wider">Member Safavin Store</span>
+          <h3 id="memberName" class="text-lg font-extrabold">-</h3>
+          <p id="memberEmail" class="text-xs text-slate-300">-</p>
+        </div>
+        <button type="button" onclick="closeMemberModal()" aria-label="Tutup profil member" class="rounded-lg min-h-[44px] min-w-[44px] sm:min-h-[36px] sm:min-w-[36px] flex items-center justify-center text-slate-200 hover:bg-white/10 hover:text-white cursor-pointer">
+          <svg aria-hidden="true" class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+        </button>
+      </div>
+      <div class="p-6 space-y-4">
+        <div class="grid grid-cols-2 gap-3">
+          <div class="rounded-xl border border-teal-200 bg-teal-50 p-3.5">
+            <span class="block text-xs text-teal-800 font-semibold">Saldo Poin Member</span>
+            <p id="memberPoints" class="mt-1 font-mono text-lg font-extrabold text-teal-900">5.000 Poin</p>
+            <span class="text-[11px] text-slate-700">Kode tukar: POIN5K</span>
+          </div>
+          <div class="rounded-xl border border-amber-200 bg-amber-50 p-3.5">
+            <span class="block text-xs text-amber-900 font-semibold">Kode Referral Kamu</span>
+            <p id="memberRefCode" class="mt-1 font-mono text-base font-extrabold text-slate-900">REF-USER</p>
+            <span class="text-[11px] text-slate-700">Diskon Rp 5K untuk teman</span>
+          </div>
+        </div>
+        <div class="grid grid-cols-2 gap-2">
+          <button type="button" onclick="copyMemberReferral()" class="btn-primary text-xs">Salin Referral</button>
+          <a id="memberShareWa" href="#" target="_blank" rel="noopener noreferrer" class="btn-outline text-xs no-underline">Share WhatsApp</a>
+        </div>
+        <div class="flex items-center justify-between border-t border-border pt-3">
+          <button type="button" onclick="closeMemberModal(); showCustomerPage('track');" class="tap-area py-2 text-xs font-semibold text-teal-800 hover:underline cursor-pointer">Riwayat Order</button>
+          <button type="button" onclick="logoutMember()" class="tap-area py-2 text-xs font-semibold text-rose-700 hover:underline cursor-pointer">Logout</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="customJokiModal" role="dialog" aria-modal="true" aria-labelledby="customJokiTitle" class="modal-backdrop fixed inset-0 z-50 hidden items-center justify-center p-4">
+    <div class="w-full max-w-md rounded-2xl border border-border bg-white p-6 shadow-2xl space-y-4">
+      <div class="flex items-center justify-between">
+        <div class="flex items-center gap-3 min-w-0">
+          <img src="assets/mascot/mascot-headset-cs.png" alt="" width="55" height="72" loading="lazy" class="mascot-inline" />
+          <h3 id="customJokiTitle" class="text-base font-bold text-slate-900">Joki Custom / Chat Admin</h3>
+        </div>
+        <button type="button" onclick="closeCustomJokiModal()" aria-label="Tutup dialog joki custom" class="btn-ghost min-w-[44px] sm:min-w-[36px] p-0">
+          <svg aria-hidden="true" class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+        </button>
+      </div>
+      <p class="text-xs text-slate-700">Tulis request kombinasi khusus atau pertanyaan akun untuk langsung terhubung ke Admin CS Safavin Store.</p>
+      <form onsubmit="submitCustomJoki(event)" class="space-y-3">
+        <div>
+          <label for="customGame" class="mb-1 block text-xs font-semibold text-slate-700">Game</label>
+          <select id="customGame" class="input-light w-full">
+            <option value="Genshin Impact">Genshin Impact</option>
+            <option value="Honkai: Star Rail">Honkai: Star Rail</option>
+          </select>
+        </div>
+        <div>
+          <label for="customRequestText" class="mb-1 block text-xs font-semibold text-slate-700">Detail Request *</label>
+          <textarea id="customRequestText" rows="3" required placeholder="Contoh: Explore Fontaine 60% ke 100% + 2 World Quest..." class="input-light w-full"></textarea>
+        </div>
+        <button type="submit" class="btn-primary w-full">Kirim ke WhatsApp Admin</button>
+      </form>
+    </div>
+  </div>
+
+  <div id="toast" role="status" aria-live="polite" class="pointer-events-none fixed top-20 right-4 z-[60] hidden rounded-xl bg-slate-900 px-4 py-2.5 text-xs sm:text-sm font-medium text-white shadow-xl"></div>
+
+  <!-- Ikon Safavin: hasil build .icon-work/safavin-preview, ubah di icons.json -->
+  <svg id="svIconSprite" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" style="display:none">
+    <symbol id="sv-joki-catalog" viewBox="0 0 24 24"><rect x="13" y="3" width="8" height="8" rx="2.4" stroke="none" style="fill:var(--sv-body, currentColor);fill-opacity:var(--sv-body-opacity, 0.42)"/><rect x="3" y="13" width="8" height="8" rx="2.4" stroke="none" style="fill:var(--sv-body, currentColor);fill-opacity:var(--sv-body-opacity, 0.42)"/><rect x="3" y="3" width="8" height="8" rx="2.4" stroke="none" style="fill:var(--sv-detail, currentColor);fill-opacity:var(--sv-detail-opacity, 1)"/><rect x="13" y="13" width="8" height="8" rx="2.4" stroke="none" style="fill:var(--sv-detail, currentColor);fill-opacity:var(--sv-detail-opacity, 1)"/></symbol>
+    <symbol id="sv-track-order" viewBox="0 0 24 24"><rect x="3" y="2.5" width="13" height="17.5" rx="2.8" stroke="none" style="fill:var(--sv-body, currentColor);fill-opacity:var(--sv-body-opacity, 0.42)"/><rect x="6" y="6" width="7" height="2.2" rx="1.1" stroke="none" style="fill:var(--sv-detail, currentColor);fill-opacity:var(--sv-detail-opacity, 1)"/><rect x="6" y="10.5" width="3.6" height="2.2" rx="1.1" stroke="none" style="fill:var(--sv-detail, currentColor);fill-opacity:var(--sv-detail-opacity, 1)"/><path d="M15 11.2a4.6 4.6 0 1 0 0 9.2 4.6 4.6 0 1 0 0-9.2zm0 2.3a2.3 2.3 0 1 1 0 4.6 2.3 2.3 0 1 1 0-4.6z" stroke="none" fill-rule="evenodd" clip-rule="evenodd" style="fill:var(--sv-detail, currentColor);fill-opacity:var(--sv-detail-opacity, 1)"/><path d="M18.4 18.8l2 2" fill="none" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" style="stroke:var(--sv-detail, currentColor);stroke-opacity:var(--sv-detail-opacity, 1)"/></symbol>
+    <symbol id="sv-calculator" viewBox="0 0 24 24"><rect x="4" y="2.5" width="16" height="19" rx="3" stroke="none" style="fill:var(--sv-body, currentColor);fill-opacity:var(--sv-body-opacity, 0.42)"/><rect x="6" y="4.5" width="12" height="4.5" rx="1.3" stroke="none" style="fill:var(--sv-detail, currentColor);fill-opacity:var(--sv-detail-opacity, 1)"/><rect x="6" y="10.5" width="3" height="3" rx="1" stroke="none" style="fill:var(--sv-detail, currentColor);fill-opacity:var(--sv-detail-opacity, 1)"/><rect x="10.5" y="10.5" width="3" height="3" rx="1" stroke="none" style="fill:var(--sv-detail, currentColor);fill-opacity:var(--sv-detail-opacity, 1)"/><rect x="6" y="15" width="3" height="3" rx="1" stroke="none" style="fill:var(--sv-detail, currentColor);fill-opacity:var(--sv-detail-opacity, 1)"/><rect x="10.5" y="15" width="3" height="3" rx="1" stroke="none" style="fill:var(--sv-detail, currentColor);fill-opacity:var(--sv-detail-opacity, 1)"/><rect x="15" y="10.5" width="3" height="7.5" rx="1.2" stroke="none" style="fill:var(--sv-detail, currentColor);fill-opacity:var(--sv-detail-opacity, 1)"/></symbol>
+    <symbol id="sv-pricelist-poster" viewBox="0 0 24 24"><rect x="3.5" y="2.5" width="17" height="19" rx="3" stroke="none" style="fill:var(--sv-body, currentColor);fill-opacity:var(--sv-body-opacity, 0.42)"/><path d="M3.5 5.5a3 3 0 0 1 3-3h11a3 3 0 0 1 3 3v2h-17v-2z" stroke="none" style="fill:var(--sv-detail, currentColor);fill-opacity:var(--sv-detail-opacity, 1)"/><rect x="6" y="10.5" width="6.5" height="2.4" rx="1.2" stroke="none" style="fill:var(--sv-detail, currentColor);fill-opacity:var(--sv-detail-opacity, 1)"/><rect x="15" y="10.5" width="3" height="2.4" rx="1.2" stroke="none" style="fill:var(--sv-detail, currentColor);fill-opacity:var(--sv-detail-opacity, 1)"/><rect x="6" y="15" width="6.5" height="2.4" rx="1.2" stroke="none" style="fill:var(--sv-detail, currentColor);fill-opacity:var(--sv-detail-opacity, 1)"/><rect x="15" y="15" width="3" height="2.4" rx="1.2" stroke="none" style="fill:var(--sv-detail, currentColor);fill-opacity:var(--sv-detail-opacity, 1)"/></symbol>
+    <symbol id="sv-shield-guarantee" viewBox="0 0 24 24"><path d="M12 2.5l8 3.2v5.8c0 5.1-3.4 8.6-8 10-4.6-1.4-8-4.9-8-10V5.7l8-3.2z" stroke="none" style="fill:var(--sv-body, currentColor);fill-opacity:var(--sv-body-opacity, 0.42)"/><path d="M8.3 12.1l2.5 2.5 5-5.2" fill="none" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="stroke:var(--sv-detail, currentColor);stroke-opacity:var(--sv-detail-opacity, 1)"/></symbol>
+    <symbol id="sv-voucher-promo" viewBox="0 0 24 24"><path d="M5 5h14a2.5 2.5 0 0 1 2.5 2.5v2.3a2.2 2.2 0 0 0 0 4.4v2.3A2.5 2.5 0 0 1 19 19H5a2.5 2.5 0 0 1-2.5-2.5v-2.3a2.2 2.2 0 0 0 0-4.4V7.5A2.5 2.5 0 0 1 5 5z" stroke="none" style="fill:var(--sv-body, currentColor);fill-opacity:var(--sv-body-opacity, 0.42)"/><path d="M9 15l6-6" fill="none" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="stroke:var(--sv-detail, currentColor);stroke-opacity:var(--sv-detail-opacity, 1)"/><circle cx="9" cy="9" r="1.5" stroke="none" style="fill:var(--sv-detail, currentColor);fill-opacity:var(--sv-detail-opacity, 1)"/><circle cx="15" cy="15" r="1.5" stroke="none" style="fill:var(--sv-detail, currentColor);fill-opacity:var(--sv-detail-opacity, 1)"/></symbol>
+    <symbol id="sv-wallet-dp" viewBox="0 0 24 24"><rect x="3" y="4.5" width="16.5" height="15.5" rx="3" stroke="none" style="fill:var(--sv-body, currentColor);fill-opacity:var(--sv-body-opacity, 0.42)"/><path d="M6 3h10.5a3 3 0 0 1 3 3v1.5H3V6a3 3 0 0 1 3-3z" stroke="none" style="fill:var(--sv-detail, currentColor);fill-opacity:var(--sv-detail-opacity, 1)"/><rect x="13.5" y="10.5" width="7.5" height="4.5" rx="2" stroke="none" style="fill:var(--sv-detail, currentColor);fill-opacity:var(--sv-detail-opacity, 1)"/></symbol>
+    <symbol id="sv-order-room-chat" viewBox="0 0 24 24"><path d="M10.5 7h8a3 3 0 0 1 3 3v5.5a3 3 0 0 1-3 3h-1.3l-2.6 2.3a.8.8 0 0 1-1.3-.6V18.5h-2.8a3 3 0 0 1-3-3V10a3 3 0 0 1 3-3z" stroke="none" style="fill:var(--sv-body, currentColor);fill-opacity:var(--sv-body-opacity, 0.42)"/><path d="M5.5 3.5h9a3 3 0 0 1 3 3v5a3 3 0 0 1-3 3h-6.1l-3 2.4a.8.8 0 0 1-1.3-.6v-2A3 3 0 0 1 2.5 11.5v-5a3 3 0 0 1 3-3z" stroke="none" style="fill:var(--sv-detail, currentColor);fill-opacity:var(--sv-detail-opacity, 1)"/></symbol>
+    <symbol id="sv-custom-request" viewBox="0 0 24 24"><rect x="3" y="3" width="15" height="18" rx="3" stroke="none" style="fill:var(--sv-body, currentColor);fill-opacity:var(--sv-body-opacity, 0.42)"/><rect x="6" y="7.2" width="7" height="2.2" rx="1.1" stroke="none" style="fill:var(--sv-detail, currentColor);fill-opacity:var(--sv-detail-opacity, 1)"/><rect x="6" y="11.4" width="3.6" height="2.2" rx="1.1" stroke="none" style="fill:var(--sv-detail, currentColor);fill-opacity:var(--sv-detail-opacity, 1)"/><path d="M19.9 8.7a1.8 1.8 0 0 1 0 2.5l-6.6 6.6-3.7 1.1 1.1-3.7 6.6-6.6a1.8 1.8 0 0 1 2.6.1z" stroke="none" style="fill:var(--sv-detail, currentColor);fill-opacity:var(--sv-detail-opacity, 1)"/></symbol>
+    <symbol id="sv-gamepad-manual" viewBox="0 0 24 24"><path d="M6.5 6.5h11a4.5 4.5 0 0 1 4.4 5.4l-1.1 5a3 3 0 0 1-5.1 1.4l-1.6-1.8H9.9l-1.6 1.8a3 3 0 0 1-5.1-1.4l-1.1-5A4.5 4.5 0 0 1 6.5 6.5z" stroke="none" style="fill:var(--sv-body, currentColor);fill-opacity:var(--sv-body-opacity, 0.42)"/><rect x="6.3" y="9" width="2.4" height="6" rx="1.2" stroke="none" style="fill:var(--sv-detail, currentColor);fill-opacity:var(--sv-detail-opacity, 1)"/><rect x="4.5" y="10.8" width="6" height="2.4" rx="1.2" stroke="none" style="fill:var(--sv-detail, currentColor);fill-opacity:var(--sv-detail-opacity, 1)"/><circle cx="18" cy="10.5" r="1.5" stroke="none" style="fill:var(--sv-detail, currentColor);fill-opacity:var(--sv-detail-opacity, 1)"/><circle cx="15" cy="13.5" r="1.5" stroke="none" style="fill:var(--sv-detail, currentColor);fill-opacity:var(--sv-detail-opacity, 1)"/></symbol>
+    <symbol id="sv-login-active" viewBox="0 0 24 24"><rect x="4.2" y="9.8" width="15.6" height="11.4" rx="3.2" stroke="none" style="fill:var(--sv-body, currentColor);fill-opacity:var(--sv-body-opacity, 0.42)"/><path d="M6.8 10.2V7.6a5.2 5.2 0 0 1 10.4 0v2.6h-2.5V7.6a2.7 2.7 0 0 0-5.4 0v2.6z" stroke="none" style="fill:var(--sv-detail, currentColor);fill-opacity:var(--sv-detail-opacity, 1)"/><circle cx="12" cy="14.3" r="1.8" stroke="none" style="fill:var(--sv-detail, currentColor);fill-opacity:var(--sv-detail-opacity, 1)"/><rect x="10.9" y="14.8" width="2.2" height="3.8" rx="1.1" stroke="none" style="fill:var(--sv-detail, currentColor);fill-opacity:var(--sv-detail-opacity, 1)"/></symbol>
+    <symbol id="sv-logout-safe" viewBox="0 0 24 24"><rect x="4.2" y="4.2" width="9.4" height="15.6" rx="2.2" stroke="none" style="fill:var(--sv-body, currentColor);fill-opacity:var(--sv-body-opacity, 0.42)"/><path d="M11.2 4.2H6.2a2 2 0 0 0-2 2v11.6a2 2 0 0 0 2 2h5" fill="none" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" style="stroke:var(--sv-detail, currentColor);stroke-opacity:var(--sv-detail-opacity, 1)"/><rect x="9.2" y="10.75" width="11.4" height="2.5" rx="1.25" stroke="none" style="fill:var(--sv-detail, currentColor);fill-opacity:var(--sv-detail-opacity, 1)"/><path d="M16.5 8.5L20 12l-3.5 3.5" fill="none" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="stroke:var(--sv-detail, currentColor);stroke-opacity:var(--sv-detail-opacity, 1)"/></symbol>
+    <symbol id="sv-crown-vip" viewBox="0 0 24 24"><rect x="3.5" y="16.5" width="17" height="3.5" rx="1.6" stroke="none" style="fill:var(--sv-body, currentColor);fill-opacity:var(--sv-body-opacity, 0.42)"/><path d="M3.5 15.2L2.6 7.8a1 1 0 0 1 1.6-.9l4 3.1 2.9-5.2a1 1 0 0 1 1.8 0l2.9 5.2 4-3.1a1 1 0 0 1 1.6.9l-.9 7.4H3.5z" stroke="none" style="fill:var(--sv-detail, currentColor);fill-opacity:var(--sv-detail-opacity, 1)"/></symbol>
+    <symbol id="sv-worker-checklist" viewBox="0 0 24 24"><rect x="4" y="4.2" width="16" height="17.3" rx="3" stroke="none" style="fill:var(--sv-body, currentColor);fill-opacity:var(--sv-body-opacity, 0.42)"/><rect x="8" y="2.3" width="8" height="3.7" rx="1.5" stroke="none" style="fill:var(--sv-detail, currentColor);fill-opacity:var(--sv-detail-opacity, 1)"/><path d="M8 13.4l2.8 2.8 5.2-5.4" fill="none" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="stroke:var(--sv-detail, currentColor);stroke-opacity:var(--sv-detail-opacity, 1)"/></symbol>
+    <symbol id="sv-admin-verify" viewBox="0 0 24 24"><path d="M2.8 19.4c0-3.5 3.1-6 7.2-6 1.2 0 2.3.2 3.2.6v6.6H4a1.2 1.2 0 0 1-1.2-1.2z" stroke="none" style="fill:var(--sv-body, currentColor);fill-opacity:var(--sv-body-opacity, 0.42)"/><circle cx="10" cy="7.4" r="4" stroke="none" style="fill:var(--sv-detail, currentColor);fill-opacity:var(--sv-detail-opacity, 1)"/><path d="M16.8 11.9a4.7 4.7 0 1 0 0 9.4 4.7 4.7 0 1 0 0-9.4zM20.1 15.9L16.1 19.9L13.6 17.4L15 16L16.1 17.1L18.7 14.5z" stroke="none" fill-rule="evenodd" clip-rule="evenodd" style="fill:var(--sv-detail, currentColor);fill-opacity:var(--sv-detail-opacity, 1)"/></symbol>
+    <symbol id="sv-owner-revenue" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="3.4" stroke="none" style="fill:var(--sv-body, currentColor);fill-opacity:var(--sv-body-opacity, 0.42)"/><rect x="6" y="12" width="3" height="6" rx="1.4" stroke="none" style="fill:var(--sv-detail, currentColor);fill-opacity:var(--sv-detail-opacity, 1)"/><rect x="10.5" y="9" width="3" height="9" rx="1.4" stroke="none" style="fill:var(--sv-detail, currentColor);fill-opacity:var(--sv-detail-opacity, 1)"/><rect x="15" y="6" width="3" height="12" rx="1.4" stroke="none" style="fill:var(--sv-detail, currentColor);fill-opacity:var(--sv-detail-opacity, 1)"/></symbol>
+  </svg>
+
+  <script src="data.js?v=17" defer></script>
+  <script src="app.js?v=25" defer></script>
+</body>
+</html>

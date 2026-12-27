@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="robots" content="noindex, nofollow" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Safavin Banner Studio: Generator Banner &amp; Konten Medsos</title>
+  <link rel="icon" type="image/png" href="assets/mascot-wave.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700;800;900&family=Russo+One&display=swap" />
+  <link rel="stylesheet" href="styles.css?v=17" />
+  <link rel="stylesheet" href="banner-studio.css?v=4" />
+</head>
+<body>
+  <a href="#mainStudio" class="skip-link">Langsung ke kanvas banner</a>
+  <div aria-hidden="true" class="bs-font-preload">
+    <span class="bs-fp-display">SAFAVIN STORE</span>
+    <span class="bs-fp-inter">Inter 600 700 800 900</span>
+  </div>
+
+  <header class="bs-header">
+    <div class="bs-header-inner">
+      <div class="bs-brand">
+        <img src="assets/mascot-wave.png" alt="Maskot Safavin Store" width="40" height="40" fetchpriority="high" class="bs-brand-img" />
+        <div>
+          <h1 class="bs-title">Safavin Banner Studio</h1>
+          <p class="bs-sub">Desain banner promosi Genshin Impact &amp; Honkai: Star Rail siap export PNG HD.</p>
+        </div>
+      </div>
+      <div class="bs-header-actions">
+        <a href="index.html" class="btn-outline no-underline">Kembali ke Storefront</a>
+        <a href="feed-studio.html" class="btn-outline no-underline">Feed Studio</a>
+        <button type="button" id="downloadPngBtn" onclick="downloadCurrentPng()" class="btn-primary">Download PNG HD</button>
+      </div>
+    </div>
+  </header>
+
+  <main id="mainStudio" class="bs-shell">
+    <aside class="bs-panel" aria-label="Pengaturan Desain Banner">
+      <div class="bs-group">
+        <span class="bs-label">1. Pilih Game</span>
+        <div class="bs-seg-2" role="group" aria-label="Pilih game banner">
+          <button type="button" id="gameBtnGenshin" aria-pressed="true" onclick="setStudioGame('genshin')" class="bs-seg-btn">
+            <img src="assets/games/genshin-icon.png" alt="" width="20" height="20" />
+            <span>Genshin</span>
+          </button>
+          <button type="button" id="gameBtnHsr" aria-pressed="false" onclick="setStudioGame('hsr')" class="bs-seg-btn">
+            <img src="assets/games/hsr-icon.png" alt="" width="20" height="20" />
+            <span>Star Rail</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="bs-group">
+        <span class="bs-label">2. Ukuran Medsos</span>
+        <div class="bs-size-grid" role="group" aria-label="Pilih ukuran banner">
+          <button type="button" data-size="16x9" aria-pressed="true" onclick="setStudioSize('16x9')" class="bs-size-btn">
+            <span class="bs-size-name">Banner 16:9</span>
+            <span class="bs-size-dim font-mono">1920x1080</span>
+          </button>
+          <button type="button" data-size="4x5" aria-pressed="false" onclick="setStudioSize('4x5')" class="bs-size-btn">
+            <span class="bs-size-name">Feed IG 4:5</span>
+            <span class="bs-size-dim font-mono">1080x1350</span>
+          </button>
+          <button type="button" data-size="1x1" aria-pressed="false" onclick="setStudioSize('1x1')" class="bs-size-btn">
+            <span class="bs-size-name">Square 1:1</span>
+            <span class="bs-size-dim font-mono">1080x1080</span>
+          </button>
+          <button type="button" data-size="9x16" aria-pressed="false" onclick="setStudioSize('9x16')" class="bs-size-btn">
+            <span class="bs-size-name">Story 9:16</span>
+            <span class="bs-size-dim font-mono">1080x1920</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="bs-group">
+        <span class="bs-label">3. Karakter &amp; Tema Warna</span>
+        <div id="charPickerGrid" class="bs-char-grid" role="group" aria-label="Pilih karakter banner"></div>
+      </div>
+
+      <div class="bs-group">
+        <span class="bs-label">4. Teks &amp; Kontak</span>
+        <div class="bs-fields-grid">
+          <div>
+            <label for="inpStoreName" class="bs-field-label">Judul Store</label>
+            <input id="inpStoreName" type="text" value="SAFAVIN STORE" oninput="updateStudioField('storeName', this.value)" class="input-light" style="width:100%;" />
+          </div>
+          <div>
+            <label for="inpSubtitle" class="bs-field-label">Subjudul Pill</label>
+            <input id="inpSubtitle" type="text" value="PILOTING SERVICE" oninput="updateStudioField('subtitle', this.value)" class="input-light" style="width:100%;" />
+          </div>
+          <div>
+            <label for="inpPromoLine" class="bs-field-label">Highlight Promo</label>
+            <input id="inpPromoLine" type="text" value="PROMO OPENING 20K · BISA DP 50% & REKBER" oninput="updateStudioField('promoLine', this.value)" class="input-light" style="width:100%;" />
+          </div>
+          <div class="bs-fields-2">
+            <div>
+              <label for="inpInstagram" class="bs-field-label">Instagram</label>
+              <input id="inpInstagram" type="text" value="@safavin.store" oninput="updateStudioField('instagram', this.value)" class="input-light" style="width:100%;" />
+            </div>
+            <div>
+              <label for="inpFacebook" class="bs-field-label">FB / Threads</label>
+              <input id="inpFacebook" type="text" value="Safavin Store" oninput="updateStudioField('facebook', this.value)" class="input-light" style="width:100%;" />
+            </div>
+          </div>
+          <div>
+            <label for="inpWhatsapp" class="bs-field-label">WhatsApp</label>
+            <input id="inpWhatsapp" type="text" value="0812-3456-7890" oninput="updateStudioField('whatsapp', this.value)" class="input-light font-mono" style="width:100%;" />
+          </div>
+          <label for="chkShowPrices" class="bs-check-row">
+            <span>Tampilkan harga di pill layanan</span>
+            <input id="chkShowPrices" type="checkbox" checked onchange="toggleStudioPrices(this.checked)" />
+          </label>
+        </div>
+      </div>
+
+      <div class="bs-group">
+        <button type="button" onclick="downloadAllGameFormats()" class="btn-dark" style="width:100%;">Download 3 Ukuran Sekaligus</button>
+      </div>
+    </aside>
+
+    <section class="bs-stage-card" aria-label="Pratinjau Kanvas Banner">
+      <div class="bs-stage-bar">
+        <div class="bs-stage-meta">
+          <span id="stageDimBadge" class="bs-pill-info font-mono">1920 x 1080 px</span>
+          <span id="stageTitleInfo">Genshin Impact · Furina Hydro Teal</span>
+        </div>
+        <button type="button" onclick="resetStudioDefaults()" class="btn-outline">Reset Default</button>
+      </div>
+
+      <div class="bs-stage-frame">
+        <canvas id="bannerCanvas" width="1920" height="1080" aria-label="Pratinjau banner promosi Safavin Store"></canvas>
+      </div>
+
+      <div class="bs-ready-strip">
+        <span>Resolusi export penuh (native px), siap upload IG, FB, Threads, TikTok, dan WA.</span>
+        <span id="studioStatusMsg" aria-live="polite" class="bs-status-msg">Memuat kanvas...</span>
+      </div>
+    </section>
+  </main>
+
+  <footer class="bs-footer">
+    <div class="bs-footer-inner">
+      <span>Safavin Banner Studio · Export PNG lokal tanpa watermark</span>
+      <nav aria-label="Tautan terkait" class="bs-footer-links">
+        <a href="index.html">Storefront Joki</a>
+        <a href="design-system.html">Design System Kit</a>
+      </nav>
+    </div>
+  </footer>
+
+  <script src="banner-studio.js?v=8" defer></script>
+</body>
+</html>

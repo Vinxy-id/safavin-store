@@ -1,0 +1,226 @@
+/* Galeri aset maskot dan avatar */
+
+.ga-hero {
+  background-color: #78d2d4;
+  overflow: hidden;
+}
+.ga-hero-inner {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1rem;
+}
+.ga-hero-copy {
+  padding-block: 1.75rem;
+  min-width: 0;
+}
+.ga-h1 {
+  margin: 0;
+  font-size: clamp(1.625rem, 4vw, 2.75rem);
+  font-weight: 800;
+  line-height: 1.12;
+  letter-spacing: -0.03em;
+  color: #0f172a;
+  text-wrap: balance;
+}
+.ga-lead {
+  margin: 0.75rem 0 0;
+  max-width: 34rem;
+  font-size: 1rem;
+  color: #0f172a;
+}
+.ga-hero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: 1.25rem;
+}
+.ga-hero-mascot {
+  width: 116px;
+  height: auto;
+  flex-shrink: 0;
+  margin-bottom: -18px;
+}
+
+.ga-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.75rem 1.5rem;
+}
+.ga-group {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+.ga-group-label {
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: #475569;
+}
+.ga-chip {
+  min-height: 44px;
+  padding: 0 0.875rem;
+  border-radius: 9999px;
+  border: 1px solid #64748b;
+  background-color: #ffffff;
+  color: #0f172a;
+  font: inherit;
+  font-size: 0.875rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+.ga-chip:hover {
+  background-color: #f0fdfa;
+}
+.ga-chip[aria-pressed="true"] {
+  background-color: #0f766e;
+  border-color: #0f766e;
+  color: #ffffff;
+}
+.ga-chip:focus-visible {
+  outline: 2.5px solid #0b7275;
+  outline-offset: 2px;
+}
+.ga-status {
+  margin: 0;
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: #0f766e;
+  overflow-wrap: anywhere;
+}
+.ga-status:empty {
+  display: none;
+}
+
+.ga-sections {
+  display: flex;
+  flex-direction: column;
+  gap: 2.25rem;
+}
+.ga-section[hidden] {
+  display: none;
+}
+.ga-section { --stage: #afeced; }
+.ga-section[data-group="promo"] { --stage: #fde68a; }
+.ga-section[data-group="gaming"] { --stage: #ddd6fe; }
+.ga-section[data-group="status"] { --stage: #fecdd3; }
+.ga-section[data-group="bonus"] { --stage: #bae6fd; }
+.ga-section[data-group="utama"] { --stage: #a7f3d0; }
+.ga-sections[data-bg="putih"] .ga-section { --stage: #ffffff; }
+.ga-sections[data-bg="gelap"] .ga-section { --stage: #0f172a; }
+
+.ga-h2 {
+  margin: 0 0 1.75rem;
+  font-size: clamp(1.25rem, 2.4vw, 1.625rem);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: #0f172a;
+}
+.ga-count {
+  font-weight: 500;
+  color: #475569;
+}
+.ga-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 2rem 0.75rem;
+}
+@media (min-width: 640px) {
+  .ga-hero-mascot {
+    width: 180px;
+  }
+  .ga-grid {
+    gap: 2.25rem 1rem;
+  }
+}
+@media (min-width: 1024px) {
+  .ga-hero-mascot {
+    width: 220px;
+  }
+  .ga-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+  .ga-section[data-group="utama"] .ga-grid {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+}
+
+.ga-card {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  background-color: #ffffff;
+}
+/* Kepala maskot sengaja keluar dari kotak warna */
+.ga-stage {
+  height: 150px;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  border-radius: 15px 15px 0 0;
+  border-bottom: 1px solid var(--border);
+  background-color: var(--stage);
+}
+.ga-stage img {
+  height: 168px;
+  width: auto;
+  max-width: 94%;
+  object-fit: contain;
+  object-position: bottom;
+}
+@media (min-width: 640px) {
+  .ga-stage {
+    height: 200px;
+  }
+  .ga-stage img {
+    height: 220px;
+  }
+}
+.ga-section[data-group="avatar"] .ga-stage {
+  height: auto;
+  overflow: hidden;
+}
+.ga-section[data-group="avatar"] .ga-stage img {
+  width: 100%;
+  max-width: none;
+  height: auto;
+  aspect-ratio: 1;
+}
+.ga-body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 0.25rem;
+  padding: 0.875rem;
+}
+.ga-name {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 700;
+  line-height: 1.3;
+  color: #0f172a;
+}
+.ga-use {
+  margin: 0;
+  font-size: 0.875rem;
+  color: #475569;
+}
+.ga-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: auto;
+  padding-top: 0.75rem;
+}
+.ga-actions > * {
+  flex: 1 1 auto;
+  min-height: 44px;
+  padding-inline: 0.75rem;
+  font-size: 0.8125rem;
+  font-family: inherit;
+  white-space: nowrap;
+}

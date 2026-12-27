@@ -1,0 +1,708 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="robots" content="noindex, nofollow" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Safavin Store: UI Design System &amp; Component Kit v1.0</title>
+  <link rel="icon" type="image/png" href="assets/mascot-wave.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" />
+  <link rel="stylesheet" href="styles.css?v=17" />
+  <link rel="stylesheet" href="design-system.css?v=17" />
+</head>
+<body>
+
+  <a href="#mainContent" class="skip-link">Langsung ke konten utama</a>
+
+  <header class="ds-header">
+    <div class="ds-container ds-header-bar">
+      <div class="ds-brand">
+        <img
+          src="assets/mascot-wave.png"
+          alt="Maskot Safavin Store"
+          width="44"
+          height="44"
+          fetchpriority="high"
+          class="ds-brand-mascot"
+        />
+        <div class="ds-brand-text">
+          <div class="ds-brand-row">
+            <h1 class="ds-h1">Safavin Design System</h1>
+            <span class="ds-version-tag font-mono">v1.0</span>
+          </div>
+          <p class="ds-subtitle">Komponen UI, token warna WCAG AA, dan anatomi kontrol untuk Safavin Store.</p>
+        </div>
+      </div>
+
+      <div class="ds-mobile-actions">
+        <button
+          type="button"
+          id="mobileMenuBtn"
+          class="btn-outline ds-btn-full"
+          style="width:auto;"
+          aria-expanded="false"
+          aria-controls="mobileNavDrawer"
+          onclick="toggleMobileNav()"
+        >
+          <svg aria-hidden="true" class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="4" x2="20" y1="6" y2="6"/><line x1="4" x2="20" y1="12" y2="12"/><line x1="4" x2="20" y1="18" y2="18"/></svg>
+          <span>Menu</span>
+        </button>
+      </div>
+
+      <nav aria-label="Navigasi Design System" class="ds-desktop-nav">
+        <a href="#typography" class="btn-ghost no-underline">Tipografi</a>
+        <a href="#tokens" class="btn-ghost no-underline">Tokens</a>
+        <a href="#controls" class="btn-ghost no-underline">Kontrol</a>
+        <a href="#patterns" class="btn-ghost no-underline">Pola Store</a>
+        <a href="index.html" class="btn-outline no-underline">
+          <svg aria-hidden="true" class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m15 18-6-6 6-6"/></svg>
+          <span>Buka Storefront</span>
+        </a>
+      </nav>
+    </div>
+
+    <nav id="mobileNavDrawer" aria-label="Menu Mobile Design System" class="ds-mobile-drawer" hidden>
+      <div class="ds-mobile-drawer-list">
+        <a href="#typography" class="ds-mobile-link" onclick="closeMobileNav()"><span>Typography System (Inter)</span><span class="font-mono">01</span></a>
+        <a href="#tokens" class="ds-mobile-link" onclick="closeMobileNav()"><span>Spasi, Radius &amp; Warna</span><span class="font-mono">02</span></a>
+        <a href="#controls" class="ds-mobile-link" onclick="closeMobileNav()"><span>Kontrol Form &amp; Tombol</span><span class="font-mono">03</span></a>
+        <a href="#patterns" class="ds-mobile-link" onclick="closeMobileNav()"><span>Pola Store &amp; Maskot</span><span class="font-mono">04</span></a>
+        <a href="index.html" class="btn-primary ds-btn-full no-underline">Buka Storefront Safavin</a>
+      </div>
+    </nav>
+  </header>
+
+  <main id="mainContent" class="ds-container ds-main">
+
+    <section id="typography" aria-labelledby="secTypography" class="ds-section">
+      <div class="ds-typo-head">
+        <div class="ds-typo-title-wrap">
+          <span class="ds-typo-badge" aria-hidden="true">Aa</span>
+          <div>
+            <h2 id="secTypography" class="ds-h2">Typography System</h2>
+            <p class="ds-desc">Skala tipografi konsisten dengan font Inter untuk hierarki baca yang jelas.</p>
+          </div>
+        </div>
+        <div class="ds-tablist" role="tablist" aria-label="Uji ketebalan font Inter" onkeydown="handleTablistKeys(event, '.weight-tab')">
+          <button type="button" role="tab" aria-selected="false" onclick="setSpecimenWeight(400, this)" class="ds-tab weight-tab">400</button>
+          <button type="button" role="tab" aria-selected="false" onclick="setSpecimenWeight(600, this)" class="ds-tab weight-tab">600</button>
+          <button type="button" role="tab" aria-selected="true" onclick="setSpecimenWeight(700, this)" class="ds-tab weight-tab">700</button>
+        </div>
+      </div>
+
+      <div class="ds-specimen-grid">
+        <div class="ds-specimen-left">
+          <p id="dsSpecimenAa" class="ds-specimen-aa">Aa</p>
+          <p class="ds-specimen-name">Inter</p>
+          <p class="ds-specimen-note">Sans-serif UI modern dengan x-height tinggi dan angka tabular untuk harga Rupiah.</p>
+        </div>
+        <div id="dsGlyphSet" class="ds-glyph-set tabular-nums" style="font-weight:700;">
+          <p>ABCDEFGHIJKLMNOPQRSTUVWXYZ</p>
+          <p>abcdefghijklmnopqrstuvwxyz</p>
+          <p>0123456789 · Rp 20.000 · INV-0001</p>
+          <p>!@#$%^&amp;*()</p>
+        </div>
+      </div>
+
+      <div class="ds-scale-wrap">
+        <h3 class="ds-h3">Type Scale</h3>
+        <div class="ds-scale-list">
+          <div class="ds-scale-row">
+            <span class="ds-scale-tag">H1</span>
+            <span class="ds-scale-meta">Bold / 48px</span>
+            <p class="ds-scale-sample ds-scale-h1">Display Heading</p>
+          </div>
+          <div class="ds-scale-row">
+            <span class="ds-scale-tag">H2</span>
+            <span class="ds-scale-meta">Bold / 36px</span>
+            <p class="ds-scale-sample ds-scale-h2">Section Heading</p>
+          </div>
+          <div class="ds-scale-row">
+            <span class="ds-scale-tag">H3</span>
+            <span class="ds-scale-meta">Semibold / 28px</span>
+            <p class="ds-scale-sample ds-scale-h3">Subsection Title</p>
+          </div>
+          <div class="ds-scale-row">
+            <span class="ds-scale-tag">H4</span>
+            <span class="ds-scale-meta">Semibold / 20px</span>
+            <p class="ds-scale-sample ds-scale-h4">Content Heading</p>
+          </div>
+          <div class="ds-scale-row">
+            <span class="ds-scale-tag">Body</span>
+            <span class="ds-scale-meta">Regular / 16px</span>
+            <p class="ds-scale-sample ds-scale-body">Teks utama untuk paragraf, deskripsi paket, dan informasi transaksi.</p>
+          </div>
+          <div class="ds-scale-row">
+            <span class="ds-scale-tag">Small</span>
+            <span class="ds-scale-meta">Regular / 14px</span>
+            <p class="ds-scale-sample ds-scale-small">Teks pendukung, catatan penjoki, dan keterangan tambahan.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="ds-text-styles-wrap">
+        <h3 class="ds-h3">Text Styles</h3>
+        <div class="ds-text-styles-grid">
+          <div class="ds-style-chip ds-style-chip--primary">
+            <span class="ds-style-name">Primary</span>
+            <span class="ds-style-ratio font-mono">#0f172a · 17.1:1</span>
+          </div>
+          <div class="ds-style-chip ds-style-chip--secondary">
+            <span class="ds-style-name">Secondary</span>
+            <span class="ds-style-ratio font-mono">#334155 · 9.9:1</span>
+          </div>
+          <div class="ds-style-chip ds-style-chip--muted">
+            <span class="ds-style-name">Muted</span>
+            <span class="ds-style-ratio font-mono">#475569 · 7.2:1</span>
+          </div>
+          <a href="#controls" class="ds-style-chip ds-style-chip--link">
+            <span class="ds-style-name">Link</span>
+            <span class="ds-style-ratio font-mono">#0f766e · 5.25:1</span>
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <section id="tokens" aria-labelledby="secTokens" class="ds-section">
+      <div class="ds-section-head">
+        <div>
+          <h2 id="secTokens" class="ds-h2">Spasi, Radius &amp; Palet Warna</h2>
+          <p class="ds-desc">Seluruh pasangan warna teks memenuhi kontras minimal WCAG AA 4.5:1. Klik lingkaran warna untuk salin hex.</p>
+        </div>
+        <span id="hexCopyReadout" aria-live="polite" class="ds-readout font-mono">Siap salin hex</span>
+      </div>
+
+      <div class="ds-tokens-grid">
+        <div class="ds-token-block">
+          <h3 class="ds-h3">Spasi &amp; Radius</h3>
+          <div class="ds-space-list font-mono">
+            <div class="ds-space-row"><span>4px</span><span class="ds-space-bar" style="width:16px"></span><span>0.25rem</span></div>
+            <div class="ds-space-row"><span>8px</span><span class="ds-space-bar" style="width:28px"></span><span>0.5rem</span></div>
+            <div class="ds-space-row"><span>16px</span><span class="ds-space-bar" style="width:44px"></span><span>1rem</span></div>
+            <div class="ds-space-row"><span>24px</span><span class="ds-space-bar" style="width:60px"></span><span>1.5rem</span></div>
+          </div>
+          <div class="ds-radius-row font-mono">
+            <span class="ds-radius-chip" style="border-radius:10px">10px input</span>
+            <span class="ds-radius-chip" style="border-radius:12px">12px btn</span>
+            <span class="ds-radius-chip" style="border-radius:16px">16px card</span>
+          </div>
+        </div>
+
+        <div class="ds-token-block ds-token-divider ds-token-block--palette">
+          <h3 class="ds-h3">Palet Warna (WCAG AA Terverifikasi)</h3>
+          <div class="ds-palette-grid">
+            <div class="ds-swatch-item">
+              <button type="button" onclick="copyHex('#0d7f82', 'Primary Teal')" class="swatch-btn" style="background:#0d7f82" aria-label="Salin hex Primary Teal #0d7f82"></button>
+              <span class="ds-swatch-hex font-mono">#0d7f82</span>
+              <span class="ds-swatch-label">Primary</span>
+            </div>
+            <div class="ds-swatch-item">
+              <button type="button" onclick="copyHex('#58c6cc', 'Hero Aqua')" class="swatch-btn" style="background:#58c6cc" aria-label="Salin hex Hero Aqua #58c6cc"></button>
+              <span class="ds-swatch-hex font-mono">#58c6cc</span>
+              <span class="ds-swatch-label">Hero</span>
+            </div>
+            <div class="ds-swatch-item">
+              <button type="button" onclick="copyHex('#0f172a', 'Slate Ink')" class="swatch-btn" style="background:#0f172a" aria-label="Salin hex Slate Ink #0f172a"></button>
+              <span class="ds-swatch-hex font-mono">#0f172a</span>
+              <span class="ds-swatch-label">Ink</span>
+            </div>
+            <div class="ds-swatch-item">
+              <button type="button" onclick="copyHex('#fbbf24', 'Promo Amber')" class="swatch-btn" style="background:#fbbf24" aria-label="Salin hex Promo Amber #fbbf24"></button>
+              <span class="ds-swatch-hex font-mono">#fbbf24</span>
+              <span class="ds-swatch-label">Promo</span>
+            </div>
+            <div class="ds-swatch-item">
+              <button type="button" onclick="copyHex('#047857', 'Safe Emerald')" class="swatch-btn" style="background:#047857" aria-label="Salin hex Safe Emerald #047857"></button>
+              <span class="ds-swatch-hex font-mono">#047857</span>
+              <span class="ds-swatch-label">Aman</span>
+            </div>
+            <div class="ds-swatch-item">
+              <button type="button" onclick="copyHex('#be123c', 'Alert Rose')" class="swatch-btn" style="background:#be123c" aria-label="Salin hex Alert Rose #be123c"></button>
+              <span class="ds-swatch-hex font-mono">#be123c</span>
+              <span class="ds-swatch-label">In-Game</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="controls" aria-labelledby="secControls" class="ds-controls-grid">
+      <div class="ds-section">
+        <div class="ds-section-head">
+          <div>
+            <h2 id="secControls" class="ds-h2">Kontrol Form &amp; Filter</h2>
+            <p class="ds-desc">Semua kontrol aktif dan bisa langsung diuji klik maupun keyboard (Tab, Arrow, Enter, Space).</p>
+          </div>
+        </div>
+
+        <form onsubmit="handleDemoVoucher(event)" class="ds-form-stack">
+          <div>
+            <label for="dsUidInput" class="ds-field-label">UID Game (Contoh Input)</label>
+            <input id="dsUidInput" type="text" inputmode="numeric" pattern="[0-9]*" autocomplete="off" placeholder="Masukkan 9 digit UID" class="input-light ds-input-full font-mono" />
+          </div>
+
+          <div>
+            <label for="dsVoucherInput" class="ds-field-label">Uji Kode Promo (ketik SAFAVIN5K)</label>
+            <div class="ds-voucher-row">
+              <input id="dsVoucherInput" type="text" autocomplete="off" placeholder="SAFAVIN5K" class="input-light font-mono" />
+              <button type="submit" class="btn-dark" style="min-height:44px;">Cek</button>
+            </div>
+            <p id="dsVoucherMsg" aria-live="polite" class="ds-field-msg">Belum ada kode diuji.</p>
+          </div>
+
+          <div>
+            <label for="dsRegionSelect" class="ds-field-label">Dropdown Single-Line</label>
+            <select id="dsRegionSelect" onchange="handleDemoSelect(this.value)" class="input-light ds-input-full">
+              <option value="Inazuma - Nod-Krai (Rp 2K/1%)">Inazuma - Nod-Krai (Rp 2K/1%)</option>
+              <option value="Mondstadt / Liyue (Rp 1.5K/1%)">Mondstadt / Liyue (Rp 1.5K/1%)</option>
+              <option value="QRIS (E-Wallet &amp; Bank)">QRIS (E-Wallet &amp; Bank)</option>
+            </select>
+            <p id="dsSelectMsg" aria-live="polite" class="ds-field-msg">Terpilih: Inazuma - Nod-Krai (Rp 2K/1%)</p>
+          </div>
+        </form>
+
+        <div class="ds-subcontrols">
+          <div>
+            <span class="ds-field-label" id="loginSwitchLabel">Status Login Penjoki</span>
+            <div class="ds-switch-wrap">
+              <button
+                type="button"
+                id="dsLoginSwitch"
+                role="switch"
+                aria-checked="false"
+                aria-labelledby="loginSwitchLabel"
+                onclick="toggleDemoLogin(this)"
+                class="ds-switch-hit"
+              >
+                <span class="ds-switch-track" aria-hidden="true">
+                  <span class="ds-switch-knob"></span>
+                </span>
+              </button>
+              <span id="dsLoginSwitchText" class="ds-switch-text">Logout (Aman)</span>
+            </div>
+          </div>
+
+          <div>
+            <span class="ds-field-label">Tab Kategori</span>
+            <div role="tablist" aria-label="Contoh tab game" class="ds-tablist" onkeydown="handleTablistKeys(event, '.ds-tab')">
+              <button type="button" role="tab" aria-selected="true" onclick="setDsTab(this, 'Semua paket ditampilkan')" class="ds-tab">Semua</button>
+              <button type="button" role="tab" aria-selected="false" onclick="setDsTab(this, 'Filter: Genshin Impact')" class="ds-tab">Genshin</button>
+              <button type="button" role="tab" aria-selected="false" onclick="setDsTab(this, 'Filter: Honkai: Star Rail')" class="ds-tab">HSR</button>
+            </div>
+            <p id="dsTabMsg" aria-live="polite" class="ds-field-msg">Semua paket ditampilkan</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="ds-section">
+        <div class="ds-section-head">
+          <div>
+            <h2 class="ds-h2">Anatomi Tombol &amp; Kecepatan Order</h2>
+            <p class="ds-desc">Kontras tombol utama 4.80:1 (#FFFFFF di atas #0d7f82), lulus WCAG AA untuk teks 14px.</p>
+          </div>
+          <span id="dsActionLog" aria-live="polite" class="ds-readout font-mono">Klik tombol untuk uji</span>
+        </div>
+
+        <div class="ds-anatomy-grid">
+          <div class="ds-btn-stack">
+            <div class="ds-measure-line font-mono">min-height: 44px (mobile) / 38px (desktop)</div>
+            <button type="button" onclick="logBtnAction('Primary CTA (#0d7f82): membuka halaman order')" class="btn-primary ds-btn-full ds-btn-between">
+              <span>Pesan Sekarang</span>
+              <svg aria-hidden="true" class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+            </button>
+            <button type="button" onclick="logBtnAction('Dark Button (#0f172a): membuka dialog masuk')" class="btn-dark ds-btn-full">Masuk / Login</button>
+            <button type="button" onclick="logBtnAction('Outline Button: membuka konsultasi admin')" class="btn-outline ds-btn-full">Tanya Admin</button>
+            <button type="button" disabled class="ds-btn-disabled">Disabled (Non-aktif)</button>
+          </div>
+
+          <div class="ds-anatomy-notes">
+            <div class="ds-anatomy-item">
+              <span class="anatomy-rule" aria-hidden="true"></span>
+              <div><strong class="ds-anatomy-title">Primary (#0d7f82)</strong><span class="ds-anatomy-sub">Rasio 4.80:1, hover #0b7275</span></div>
+            </div>
+            <div class="ds-anatomy-item">
+              <span class="anatomy-rule" aria-hidden="true"></span>
+              <div><strong class="ds-anatomy-title">Dark Secondary (#0f172a)</strong><span class="ds-anatomy-sub">Rasio 17.85:1 untuk aksi akun</span></div>
+            </div>
+            <div class="ds-anatomy-item">
+              <span class="anatomy-rule" aria-hidden="true"></span>
+              <div><strong class="ds-anatomy-title">Outline (#ffffff)</strong><span class="ds-anatomy-sub">Border #64748b (4.76:1), hover #f1f5f9</span></div>
+            </div>
+            <div class="ds-anatomy-item">
+              <span class="anatomy-rule" aria-hidden="true"></span>
+              <div><strong class="ds-anatomy-title">Focus Ring (R-32)</strong><span class="ds-anatomy-sub">2.5px solid #0b7275, offset 2px</span></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="ds-order-labs">
+          <div class="ds-lab-col">
+            <h3 class="ds-h3">Alur 4 Langkah Order (Interaktif)</h3>
+            <div class="ds-step-grid" id="dsStepperDemo">
+              <button type="button" onclick="setDsStep(1)" data-step="1" aria-current="step" class="ds-step-btn">1. Paket</button>
+              <button type="button" onclick="setDsStep(2)" data-step="2" class="ds-step-btn">2. Akun</button>
+              <button type="button" onclick="setDsStep(3)" data-step="3" class="ds-step-btn">3. Bayar</button>
+              <button type="button" onclick="setDsStep(4)" data-step="4" class="ds-step-btn">4. Deal</button>
+            </div>
+            <p id="dsStepDesc" aria-live="polite" class="ds-field-msg">Langkah 1: Pembeli pilih paket dan lihat total harga terlebih dulu.</p>
+          </div>
+
+          <div class="ds-lab-col">
+            <h3 class="ds-h3">Pilihan Kecepatan Pengerjaan</h3>
+            <div class="ds-speed-grid" id="dsSpeedDemo">
+              <button type="button" onclick="setDsSpeed(this, 'Normal (Gratis)')" aria-pressed="true" class="ds-speed-btn">
+                <img src="assets/mascot-wave.png" alt="" width="28" height="28" class="ds-speed-mascot" />
+                <span class="ds-speed-name">Normal</span>
+                <span class="ds-speed-bars" aria-hidden="true"><span class="is-on"></span><span></span><span></span></span>
+                <span class="ds-speed-price ds-speed-price--free tabular-nums">Gratis</span>
+              </button>
+              <button type="button" onclick="setDsSpeed(this, 'Express (+Rp 5.000)')" aria-pressed="false" class="ds-speed-btn">
+                <img src="assets/mascot-run.png" alt="" width="28" height="28" class="ds-speed-mascot" />
+                <span class="ds-speed-name">Express</span>
+                <span class="ds-speed-bars" aria-hidden="true"><span class="is-on"></span><span class="is-on"></span><span></span></span>
+                <span class="ds-speed-price tabular-nums">+5K</span>
+              </button>
+              <button type="button" onclick="setDsSpeed(this, 'Super VIP (+Rp 10.000)')" aria-pressed="false" class="ds-speed-btn ds-speed-btn--vip">
+                <img src="assets/mascot/mascot-vip-crown.png" alt="" width="28" height="28" class="ds-speed-mascot mascot-bust" />
+                <span class="ds-speed-name">VIP</span>
+                <span class="ds-speed-bars" aria-hidden="true"><span class="is-on"></span><span class="is-on"></span><span class="is-on"></span></span>
+                <span class="ds-speed-price tabular-nums">+10K</span>
+              </button>
+            </div>
+            <p id="dsSpeedDesc" aria-live="polite" class="ds-field-msg">Aktif: Normal (Gratis)</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="patterns" aria-labelledby="secStatus" class="ds-patterns-grid">
+      <div class="ds-section">
+        <div class="ds-section-head">
+          <h2 id="secStatus" class="ds-h2">Banner Status &amp; Proteksi</h2>
+        </div>
+        <div class="ds-banner-stack">
+          <div class="ds-banner ds-banner--safe">
+            <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+            <span><strong>Penjoki Sedang Logout:</strong> Akun aman untuk dimainkan kembali.</span>
+          </div>
+          <div class="ds-banner ds-banner--danger">
+            <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="10"/><line x1="12" x2="12" y1="8" y2="12"/><line x1="12" x2="12.01" y1="16" y2="16"/></svg>
+            <span><strong>Penjoki Sedang Login (In-Game):</strong> Mohon tidak membuka game sampai status berubah Logout.</span>
+          </div>
+          <div class="ds-banner ds-banner--warn">
+            <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+            <span><strong>Garansi Proteksi 3 Hari:</strong> Konfirmasi selesai setelah cek akun aman dan ganti sandi sementara.</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="ds-section">
+        <div class="ds-section-head">
+          <h2 class="ds-h2">Maskot &amp; Avatar Penjoki</h2>
+          <a href="galeri-aset.html" class="ds-footer-link">Lihat 25 pose di galeri</a>
+        </div>
+        <div class="ds-mascot-grid">
+          <figure class="ds-mascot-item">
+            <img src="assets/mascot-hero.png" alt="Maskot pose lompat" width="64" height="64" class="ds-mascot-img" />
+            <figcaption class="ds-mascot-cap">Hero</figcaption>
+          </figure>
+          <figure class="ds-mascot-item">
+            <img src="assets/mascot-wave.png" alt="Maskot pose melambai" width="64" height="64" class="ds-mascot-img" />
+            <figcaption class="ds-mascot-cap">Logo, Chat</figcaption>
+          </figure>
+          <figure class="ds-mascot-item">
+            <img src="assets/mascot-run.png" alt="Maskot pose berlari" width="64" height="64" class="ds-mascot-img" />
+            <figcaption class="ds-mascot-cap">Cek Order</figcaption>
+          </figure>
+          <figure class="ds-mascot-item">
+            <img src="assets/mascot-thumbsup.png" alt="Maskot pose jempol" width="64" height="64" class="ds-mascot-img" />
+            <figcaption class="ds-mascot-cap">Footer</figcaption>
+          </figure>
+          <figure class="ds-mascot-item">
+            <img src="assets/mascot/mascot-vip-crown.png" alt="Maskot pose mahkota VIP" width="64" height="64" class="ds-mascot-img" />
+            <figcaption class="ds-mascot-cap">Super VIP</figcaption>
+          </figure>
+          <figure class="ds-mascot-item">
+            <img src="assets/mascot/mascot-explore-map.png" alt="Maskot pose jelajah peta" width="64" height="64" class="ds-mascot-img" />
+            <figcaption class="ds-mascot-cap">Kosong</figcaption>
+          </figure>
+          <figure class="ds-mascot-item">
+            <img src="assets/mascot/mascot-confused-search.png" alt="Maskot pose mencari" width="64" height="64" class="ds-mascot-img" />
+            <figcaption class="ds-mascot-cap">Tak ketemu</figcaption>
+          </figure>
+          <figure class="ds-mascot-item">
+            <img src="assets/mascot/mascot-oops-error.png" alt="Maskot pose kaget" width="64" height="64" class="ds-mascot-img" />
+            <figcaption class="ds-mascot-cap">Error</figcaption>
+          </figure>
+          <figure class="ds-mascot-item">
+            <img src="assets/mascot/mascot-shield-safe.png" alt="Maskot pose perisai" width="64" height="64" class="ds-mascot-img" />
+            <figcaption class="ds-mascot-cap">Garansi</figcaption>
+          </figure>
+          <figure class="ds-mascot-item">
+            <img src="assets/mascot/mascot-heart-thanks.png" alt="Maskot pose peluk hati" width="64" height="64" class="ds-mascot-img" />
+            <figcaption class="ds-mascot-cap">Ulasan</figcaption>
+          </figure>
+        </div>
+        <div class="ds-avatar-row">
+          <figure class="ds-avatar-item">
+            <img src="assets/avatars/avatar-alvin-sm.webp" alt="Avatar penjoki Alvin" width="52" height="52" class="worker-avatar" />
+            <figcaption class="ds-mascot-cap">Alvin</figcaption>
+          </figure>
+          <figure class="ds-avatar-item">
+            <img src="assets/avatars/avatar-fariz-sm.webp" alt="Avatar penjoki Fariz" width="52" height="52" class="worker-avatar" />
+            <figcaption class="ds-mascot-cap">Fariz</figcaption>
+          </figure>
+          <figure class="ds-avatar-item">
+            <img src="assets/avatars/avatar-sandi-sm.webp" alt="Avatar penjoki Sandi" width="52" height="52" class="worker-avatar" />
+            <figcaption class="ds-mascot-cap">Sandi</figcaption>
+          </figure>
+          <figure class="ds-avatar-item">
+            <img src="assets/avatars/avatar-raka-sm.webp" alt="Avatar penjoki Raka" width="52" height="52" class="worker-avatar" />
+            <figcaption class="ds-mascot-cap">Raka</figcaption>
+          </figure>
+        </div>
+      </div>
+    </section>
+
+    <section aria-labelledby="secComposite" class="ds-composite-grid">
+      <div class="ds-section">
+        <div class="ds-section-head">
+          <h2 id="secComposite" class="ds-h2">Kartu Katalog Store</h2>
+        </div>
+        <a href="index.html" class="catalog-tile is-promo ds-card-link">
+          <div class="tile-artwork">
+            <img src="assets/cards/gi-mondstadt.png" alt="Pemandangan Mondstadt Genshin Impact" width="320" height="144" class="ds-card-img" />
+            <div class="ds-card-scrim" aria-hidden="true"></div>
+            <div class="ds-card-top">
+              <span class="ds-promo-pill">HEMAT 33%</span>
+            </div>
+            <div class="ds-card-bottom">
+              <span class="ds-price-tag font-mono">Mulai Rp 20.000</span>
+            </div>
+          </div>
+          <div class="ds-card-body">
+            <p class="ds-card-game" style="display:flex;align-items:center;gap:6px;">
+              <img src="assets/games/genshin-icon.png" alt="" width="18" height="18" style="width:18px;height:18px;border-radius:4px;object-fit:cover;flex-shrink:0;" />
+              <span>Genshin Impact</span>
+            </p>
+            <h3 class="ds-card-title">Paket Starter Care (Opening)</h3>
+          </div>
+        </a>
+      </div>
+
+      <div class="ds-section">
+        <div class="ds-section-head">
+          <h2 class="ds-h2">Baris Tabel Order</h2>
+          <span class="ds-proto-tag">Contoh Data Prototype</span>
+        </div>
+        <div class="ds-table-wrap">
+          <table class="ds-table">
+            <thead>
+              <tr>
+                <th scope="col">Invoice</th>
+                <th scope="col">Paket</th>
+                <th scope="col">Status</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td class="ds-inv-cell font-mono">INV-0001</td>
+                <td>Starter Care GI</td>
+                <td><span class="ds-status-pill ds-status-pill--done">Selesai</span></td>
+              </tr>
+              <tr>
+                <td class="ds-inv-cell font-mono">INV-0002</td>
+                <td>Endgame Trio HSR</td>
+                <td><span class="ds-status-pill ds-status-pill--wip">Dikerjakan</span></td>
+              </tr>
+              <tr>
+                <td class="ds-inv-cell font-mono">INV-0003</td>
+                <td>Explore Fontaine</td>
+                <td><span class="ds-status-pill ds-status-pill--dp">DP 50%</span></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="ds-section ds-composite-states">
+        <div class="ds-section-head">
+          <h2 class="ds-h2">State Data (R-27)</h2>
+          <div class="ds-tablist" role="tablist" aria-label="Pilih state UI" onkeydown="handleTablistKeys(event, '.state-tab')">
+            <button type="button" role="tab" aria-selected="true" onclick="setUiStateView('empty', this)" class="state-tab">Empty</button>
+            <button type="button" role="tab" aria-selected="false" onclick="setUiStateView('loading', this)" class="state-tab">Loading</button>
+            <button type="button" role="tab" aria-selected="false" onclick="setUiStateView('error', this)" class="state-tab">Error</button>
+          </div>
+        </div>
+
+        <div id="stateEmptyBox" class="ds-state-box">
+          <img src="assets/mascot/mascot-explore-map.png" alt="" width="89" height="112" class="mascot-state" />
+          <h3 class="ds-state-title">Belum ada order tersimpan</h3>
+          <p class="ds-state-copy">Pilih paket Genshin atau HSR di katalog untuk mulai membuat pesanan pertamamu.</p>
+          <a href="index.html" class="btn-primary no-underline" style="min-height:44px;">Buka Katalog Layanan</a>
+        </div>
+
+        <div id="stateLoadingBox" class="ds-state-box" role="status" hidden>
+          <div id="dsLoadingSpinner" class="ds-spinner" aria-hidden="true"></div>
+          <h3 class="ds-state-title">Memuat riwayat transaksi...</h3>
+          <p id="dsLoadingCopy" class="ds-state-copy">Mengambil status antrian dan progress terbaru dari server.</p>
+          <button type="button" id="dsPauseSpinBtn" onclick="toggleSpinnerPause()" aria-pressed="false" class="btn-outline" style="min-height:44px;">Jeda Animasi</button>
+        </div>
+
+        <div id="stateErrorBox" class="ds-state-box ds-state-box--error" role="alert" hidden>
+          <img src="assets/mascot/mascot-oops-error.png" alt="" width="81" height="112" class="mascot-state" />
+          <h3 class="ds-state-title ds-state-title--error">Gagal memuat daftar order</h3>
+          <p class="ds-state-copy ds-state-copy--error">Koneksi terputus sebelum data diterima. Coba muat ulang atau hubungi Admin CS.</p>
+          <button type="button" onclick="setUiStateView('loading', document.querySelectorAll('.state-tab')[1])" class="btn-dark" style="min-height:44px;">Coba Muat Ulang</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="ds-footer">
+    <div class="ds-container ds-footer-inner">
+      <span>Safavin Store Design System v1.0 (Dial: ENERGY 2 / RHYTHM 2 / MOTION 1)</span>
+      <a href="index.html" class="ds-footer-link">Kembali ke Safavin Storefront</a>
+    </div>
+  </footer>
+
+  <script>
+    function toggleMobileNav() {
+      const btn = document.getElementById('mobileMenuBtn');
+      const drawer = document.getElementById('mobileNavDrawer');
+      const isOpen = btn.getAttribute('aria-expanded') === 'true';
+      btn.setAttribute('aria-expanded', String(!isOpen));
+      drawer.hidden = isOpen;
+    }
+
+    function closeMobileNav(returnFocus) {
+      const btn = document.getElementById('mobileMenuBtn');
+      const drawer = document.getElementById('mobileNavDrawer');
+      btn.setAttribute('aria-expanded', 'false');
+      drawer.hidden = true;
+      if (returnFocus) btn.focus();
+    }
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        const drawer = document.getElementById('mobileNavDrawer');
+        if (!drawer.hidden) closeMobileNav(true);
+      }
+    });
+
+    function handleTablistKeys(e, selector) {
+      if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
+      const tabs = Array.from(e.currentTarget.querySelectorAll(selector));
+      const idx = tabs.indexOf(document.activeElement);
+      if (idx === -1) return;
+      e.preventDefault();
+      const nextIdx = e.key === 'ArrowRight' ? (idx + 1) % tabs.length : (idx - 1 + tabs.length) % tabs.length;
+      tabs[nextIdx].focus();
+      tabs[nextIdx].click();
+    }
+
+    function setSpecimenWeight(weight, btn) {
+      document.getElementById('dsSpecimenAa').style.fontWeight = String(weight);
+      document.getElementById('dsGlyphSet').style.fontWeight = String(weight);
+      document.querySelectorAll('.weight-tab').forEach((b) => {
+        b.setAttribute('aria-selected', String(b === btn));
+      });
+    }
+
+    function copyHex(hex, name) {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(hex).catch(() => {});
+      }
+      document.getElementById('hexCopyReadout').textContent = 'Disalin: ' + name + ' (' + hex + ')';
+    }
+
+    function handleDemoVoucher(e) {
+      e.preventDefault();
+      const val = document.getElementById('dsVoucherInput').value.trim().toUpperCase();
+      const msg = document.getElementById('dsVoucherMsg');
+      if (!val) {
+        msg.textContent = 'Masukkan kode promo terlebih dahulu, contoh: SAFAVIN5K.';
+        msg.className = 'ds-field-msg ds-field-msg--error';
+        return;
+      }
+      if (val === 'SAFAVIN5K' || val === 'THREADS10') {
+        msg.textContent = 'Valid: kode ' + val + ' aktif untuk potongan order.';
+        msg.className = 'ds-field-msg ds-field-msg--ok';
+      } else {
+        msg.textContent = 'Kode "' + val + '" tidak terdaftar. Coba SAFAVIN5K.';
+        msg.className = 'ds-field-msg ds-field-msg--error';
+      }
+    }
+
+    function handleDemoSelect(val) {
+      document.getElementById('dsSelectMsg').textContent = 'Terpilih: ' + val;
+    }
+
+    function toggleDemoLogin(btn) {
+      const next = btn.getAttribute('aria-checked') !== 'true';
+      btn.setAttribute('aria-checked', String(next));
+      const txt = document.getElementById('dsLoginSwitchText');
+      txt.textContent = next ? 'In-Game (Login)' : 'Logout (Aman)';
+      txt.className = next ? 'ds-switch-text ds-switch-text--danger' : 'ds-switch-text';
+    }
+
+    function setDsTab(el, summary) {
+      document.querySelectorAll('.ds-tab').forEach((b) => {
+        b.setAttribute('aria-selected', String(b === el));
+      });
+      document.getElementById('dsTabMsg').textContent = summary;
+    }
+
+    function logBtnAction(text) {
+      document.getElementById('dsActionLog').textContent = text;
+    }
+
+    const STEP_COPY = {
+      1: 'Langkah 1: Pembeli pilih paket dan lihat total harga terlebih dulu.',
+      2: 'Langkah 2: Isi UID, Server, dan jam main untuk hindari tabrakan login.',
+      3: 'Langkah 3: Pilih metode bayar (QRIS / DP 50%) dan masukkan kode promo.',
+      4: 'Langkah 4: Konfirmasi kontak WA/TG lalu lanjut bayar dan masuk Order Room.',
+    };
+    function setDsStep(n) {
+      document.querySelectorAll('.ds-step-btn').forEach((b) => {
+        if (Number(b.dataset.step) === n) {
+          b.setAttribute('aria-current', 'step');
+        } else {
+          b.removeAttribute('aria-current');
+        }
+      });
+      document.getElementById('dsStepDesc').textContent = STEP_COPY[n] || '';
+    }
+
+    function setDsSpeed(btn, label) {
+      document.querySelectorAll('.ds-speed-btn').forEach((b) => {
+        b.setAttribute('aria-pressed', String(b === btn));
+      });
+      document.getElementById('dsSpeedDesc').textContent = 'Aktif: ' + label;
+    }
+
+    function setUiStateView(mode, tabBtn) {
+      document.getElementById('stateEmptyBox').hidden = mode !== 'empty';
+      document.getElementById('stateLoadingBox').hidden = mode !== 'loading';
+      document.getElementById('stateErrorBox').hidden = mode !== 'error';
+      document.querySelectorAll('.state-tab').forEach((b) => {
+        b.setAttribute('aria-selected', String(b === tabBtn));
+      });
+    }
+
+    function toggleSpinnerPause() {
+      const spinner = document.getElementById('dsLoadingSpinner');
+      const btn = document.getElementById('dsPauseSpinBtn');
+      const copy = document.getElementById('dsLoadingCopy');
+      const paused = spinner.classList.toggle('is-paused');
+      btn.setAttribute('aria-pressed', String(paused));
+      btn.textContent = paused ? 'Lanjutkan Animasi' : 'Jeda Animasi';
+      copy.textContent = paused
+        ? 'Animasi dijeda oleh pengguna. Proses muat data tetap dapat dibaca lewat teks ini.'
+        : 'Mengambil status antrian dan progress terbaru dari server.';
+    }
+  </script>
+</body>
+</html>
