@@ -576,6 +576,94 @@ textarea.input-light {
 @media (max-width: 359px) {
   .hero-slide-nav { flex-wrap: wrap; }
 }
+.btn-outline.text-rose-800:not(:disabled) { color: #9f1239; }
+.btn-outline:disabled { background-color: #f1f5f9; border-color: #cbd5e1; color: #475569; cursor: not-allowed; }
+
+/* Owner catalog manager */
+.owner-service {
+  display: grid;
+  grid-template-columns: 56px minmax(0, 1fr);
+  gap: 12px;
+}
+.owner-service-img {
+  width: 56px;
+  height: 56px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+}
+.owner-service-actions {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+@media (min-width: 768px) {
+  .owner-service { grid-template-columns: 56px minmax(0, 1fr) auto; align-items: center; }
+  .owner-service-actions { grid-column: auto; }
+}
+.option-row {
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1fr) auto;
+  gap: 8px;
+  align-items: center;
+  padding: 10px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: #f8fafc;
+}
+.option-thumb {
+  width: 44px;
+  height: 44px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+}
+.option-name { grid-column: 2 / -1; }
+.option-row.is-addon .option-name { grid-column: 1 / -1; }
+.option-price {
+  grid-column: 1 / 3;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.option-notes,
+.option-panel { grid-column: 1 / -1; }
+@media (min-width: 640px) {
+  .option-row { grid-template-columns: 44px minmax(0, 1fr) 150px auto; }
+  .option-row .option-name,
+  .option-row .option-price { grid-column: auto; }
+  .option-row.is-addon .option-name { grid-column: 1 / 3; }
+}
+.option-tag {
+  display: inline-block;
+  padding: 1px 8px;
+  border-radius: 6px;
+  background: #fbbf24;
+  color: #0f172a;
+  font-size: 0.6875rem;
+  font-weight: 700;
+  line-height: 1.5;
+}
+.rate-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 96px auto;
+  gap: 8px;
+}
+.check-group {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: 20px;
+}
+.check-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  cursor: pointer;
+}
+.price-log {
+  max-height: 420px;
+  overflow-y: auto;
+}
 .btn-primary:disabled { background-color: #e2e8f0; color: #475569; box-shadow: none; cursor: not-allowed; }
 
 .btn-dark {

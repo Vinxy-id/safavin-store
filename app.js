@@ -9,6 +9,8 @@ const STORAGE_KEYS = {
   TESTIMONIALS: "safavin_testimonials_v6",
   REFERRALS: "safavin_referrals_v6",
   STORE_SETTINGS: "safavin_store_settings_v6",
+  CATALOG_SETTINGS: "safavin_catalog_settings_v6",
+  PRICE_LOG: "safavin_price_log_v6",
 };
 
 const state = {
@@ -17,7 +19,9 @@ const state = {
   homeTab: "all",
   posterTab: "promo",
   searchQuery: "",
-  services: loadServices().map(syncAreaBasePrice),
+  services: loadServices(),
+  catalogSettings: loadCatalogSettings(),
+  priceLog: loadJSON(STORAGE_KEYS.PRICE_LOG, []),
   orders: loadJSON(STORAGE_KEYS.ORDERS, window.SEED_ORDERS || []).map(normalizeOrder),
   vouchers: loadJSON(STORAGE_KEYS.VOUCHERS, window.SEED_VOUCHERS || []),
   testimonials: loadJSON(STORAGE_KEYS.TESTIMONIALS, window.TESTIMONIALS_DATA || []),
@@ -29,7 +33,9 @@ const state = {
   settingsDirty: false,
   qrisDraft: "",
   editingServiceId: null,
-  serviceImageDraft: "",
+  serviceDraft: null,
+  rateDraft: [],
+  ratesDirty: false,
   activeService: null,
   selectedVariantId: null,
   selectedSubAreaIds: [],
@@ -72,17 +78,16 @@ function esc(value) {
   return String(value == null ? "" : value).replace(/[&<>"']/g, (ch) => HTML_ESCAPES[ch]);
 }
 
-// Exploration services are priced per area, so "Mulai" always follows the cheapest area.
 // Defaults saved before options carried a seedPrice, so a price change in data.js still reaches those browsers.
 const OLD_DEFAULT_PRICES = { "daily-2k": 2000, "event-biasa": 12500, "main-event": 35000 };
 
 function seedServices() {
   const seed = JSON.parse(JSON.stringify(window.SERVICES_DATA || []));
-  seed.forEach((s) => [...(s.variants || []), ...(s.subAreas || [])].forEach((o) => (o.seedPrice = o.price)));
+  seed.forEach((s) => mainOptions(s).forEach((o) => (o.seedPrice = o.price)));
   return seed;
 }
 
-// Saved services keep prices the owner changed and the on/off status; everything else comes from data.js.
+// Services the owner created or edited are kept as saved. The rest follow data.js, plus prices changed before the editor existed.
 function loadServices() {
   const seed = seedServices();
   const saved = loadJSON(STORAGE_KEYS.SERVICES, null);
@@ -96,22 +101,81 @@ function loadServices() {
     });
   const merged = saved
     .map((old) => {
-      if (old.custom) return old;
+      if (old.custom && old.category === "Endgame") mainOptions(old).forEach((o) => (o.endgame = o.endgame !== false));
+      if (old.custom || old.edited) return old;
       const svc = seed.find((s) => s.id === old.id);
       if (!svc) return null;
       svc.active = old.active;
+      svc.archived = old.archived;
       keepPrices(svc.variants, old.variants);
-      if (svc.variants) svc.basePrice = svc.variants[0].price;
       keepPrices(svc.subAreas, old.subAreas);
       return svc;
     })
     .filter(Boolean);
-  return [...merged, ...seed.filter((s) => !merged.includes(s))];
+  return [...merged, ...seed.filter((s) => !saved.some((old) => old.id === s.id))];
 }
 
-function syncAreaBasePrice(svc) {
-  if (svc.subAreas && svc.subAreas.length) svc.basePrice = Math.min(...svc.subAreas.map((a) => a.price));
-  return svc;
+function loadCatalogSettings() {
+  const cfg = window.STORE_CONFIG;
+  const speedPrices = Object.fromEntries(cfg.speedTiers.map((t) => [t.id, t.price]));
+  const defaults = {
+    exploreRates: cfg.exploreRates,
+    questPrice: cfg.questPrice,
+    bundleDiscountPct: cfg.bundleDiscountPct,
+    promoSlotsTotal: cfg.promoOpeningSlotsTotal,
+    speedPrices,
+  };
+  return { ...defaults, ...loadJSON(STORAGE_KEYS.CATALOG_SETTINGS, {}) };
+}
+
+function speedTiers() {
+  return window.STORE_CONFIG.speedTiers.map((t) => ({ ...t, price: state.catalogSettings.speedPrices[t.id] || 0 }));
+}
+
+// Schedules follow the store's own time zone, wherever the buyer is.
+function todayWib() {
+  return new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Jakarta" });
+}
+
+function isInSchedule(item) {
+  if (!item.openAt && !item.closeAt) return true;
+  const today = todayWib();
+  return (!item.openAt || item.openAt <= today) && (!item.closeAt || today <= item.closeAt);
+}
+
+function isOptionLive(option) {
+  return !option.hidden && isInSchedule(option);
+}
+
+// A service sells either packages (pick one) or areas (pick several).
+function mainOptions(svc) {
+  return svc.variants || svc.subAreas || [];
+}
+
+function cheapestOption(svc) {
+  return mainOptions(svc).reduce((min, o) => (o.price < min.price ? o : min));
+}
+
+function isServiceLive(svc) {
+  return svc.active !== false && !svc.archived && isInSchedule(svc) && mainOptions(svc).some(isOptionLive);
+}
+
+// What buyers see: only the options open today, with "Mulai" taken from the cheapest one.
+function buyerView(svc) {
+  const view = { ...svc, addons: (svc.addons || []).filter(isOptionLive) };
+  if (svc.variants) view.variants = svc.variants.filter(isOptionLive);
+  if (svc.subAreas) view.subAreas = svc.subAreas.filter(isOptionLive);
+  view.basePrice = cheapestOption(view).price;
+  return view;
+}
+
+function buyerCatalog() {
+  return state.services.filter(isServiceLive).map(buyerView);
+}
+
+function findLiveService(serviceId) {
+  const svc = state.services.find((s) => s.id === serviceId);
+  return svc && isServiceLive(svc) ? buyerView(svc) : null;
 }
 
 // Only services marked "Promo Slot" use the opening quota; a borongan order can use several.
@@ -168,6 +232,11 @@ function normalizeOrder(o) {
 
 function formatRupiah(n) {
   return "Rp " + Number(n || 0).toLocaleString("id-ID");
+}
+
+// 20000 becomes "20K" and 12500 becomes "12,5K".
+function shortRupiah(n) {
+  return (n / 1000).toLocaleString("id-ID", { maximumFractionDigits: 1 }) + "K";
 }
 
 function showToast(msg) {
@@ -400,8 +469,11 @@ const HERO_SLIDES = [
     label: "1/3 · Promo Opening",
     title: "Joki Genshin & HSR Manual, Langsung Checkout",
     subtitle: "Dikerjakan 100% manual oleh tim Alvin, Fariz, dan Sandi. Bisa bayar QRIS, DP 50%, atau Rekber, lalu pantau status login penjoki di Order Room.",
-    ctaLabel: "Pesan Promo Opening 20K",
-    action: () => openOrderPage("gi-bundle-starter-care"),
+    get ctaLabel() {
+      const promo = openingPromo();
+      return promo ? `Pesan Promo Opening ${shortRupiah(promo.basePrice)}` : "Lihat Katalog Layanan";
+    },
+    action: () => (openingPromo() ? orderOpeningPromo() : showCatalog("all")),
     bgArt: "assets/cards/gi-mondstadt.png",
     mascot: { pose: "hero", w: 578, h: 640, alt: "Maskot Safavin Store memegang controller" },
     itemA: "assets/cards/gi-if.png",
@@ -423,11 +495,7 @@ const HERO_SLIDES = [
     title: "Clear MoC, PF, AS & Rawat Akun HSR",
     subtitle: "Jaga Trailblaze Power harian tetap terpakai atau tuntaskan Endgame Trio dan Divergent Universe bersama tim HSR kami.",
     ctaLabel: "Lihat Paket Honkai: Star Rail",
-    action: () => {
-      setHomeTab("hsr");
-      const grid = document.getElementById("catalogGrid");
-      if (grid) grid.scrollIntoView({ behavior: "smooth", block: "start" });
-    },
+    action: () => showCatalog("hsr"),
     bgArt: "assets/cards/hsr-express.png",
     mascot: { pose: "trophy", w: 392, h: 469, alt: "Maskot Safavin Store mengangkat piala" },
     itemA: "assets/cards/hsr-power.png",
@@ -498,6 +566,43 @@ function setHeroSlide(idx) {
   });
 }
 
+function showCatalog(tab) {
+  setHomeTab(tab);
+  document.getElementById("catalogGrid").scrollIntoView({ behavior: "smooth", block: "start" });
+}
+
+// The promo bar and hero advertise the first promo that is still open.
+function openingPromo() {
+  const promos = buyerCatalog().filter((s) => promoSlotsNeeded(s) > 0);
+  return promos.find((s) => s.id === "gi-bundle-starter-care") || promos[0];
+}
+
+function orderOpeningPromo() {
+  const promo = openingPromo();
+  if (promo) openOrderPage(promo.id);
+}
+
+// Prices shown outside the catalog itself, refreshed after every catalog change.
+function syncCatalogTexts() {
+  const setText = (id, text) => (document.getElementById(id).textContent = text);
+  const promo = openingPromo();
+  document.getElementById("promoBar").classList.toggle("hidden", !promo);
+  if (promo) {
+    setText("promoBarTitle", promo.title.replace(/\s*\(Opening\)/i, ""));
+    setText("promoBarPrice", `Rp ${shortRupiah(promo.basePrice)}`);
+  }
+  if (state.heroSlideIndex === 0) setText("heroPrimaryCta", HERO_SLIDES[0].ctaLabel);
+
+  const bundlePrices = buyerCatalog().filter((s) => s.category === "Bundling & Promo").map((s) => s.basePrice);
+  setText("homePromoLabel", bundlePrices.length ? `Promo ${shortRupiah(Math.min(...bundlePrices))}` : "Promo");
+  setText("faqQuestPrice", formatRupiah(state.catalogSettings.questPrice));
+
+  const pct = state.catalogSettings.bundleDiscountPct;
+  setText("bundleIntro", pct ? `Centang 2 paket atau lebih untuk mendapatkan Diskon Borongan ${pct}% dan checkout dalam satu pesanan:` : "Centang beberapa paket untuk checkout dalam satu pesanan:");
+  setText("bundleCalcDiscTag", `Hemat ${pct}%`);
+  syncPromoSlotsUI();
+}
+
 function handleHeroPrimaryCta() {
   const s = HERO_SLIDES[state.heroSlideIndex] || HERO_SLIDES[0];
   if (s && typeof s.action === "function") s.action();
@@ -536,10 +641,10 @@ function getGameIcon(gameOrLabel) {
 }
 
 function getServiceThumb(serviceId, game) {
-  const art = SERVICE_ARTWORK[serviceId];
+  const svc = state.services.find((s) => s.id === serviceId);
+  if (svc && svc.image) return { img: svc.image };
+  const art = SERVICE_ARTWORK[(svc && svc.artKey) || serviceId];
   if (art) return art;
-  const uploaded = state.services.find((s) => s.id === serviceId && s.image);
-  if (uploaded) return { img: uploaded.image };
   return {
     img: game === "hsr" ? "assets/cards/hsr-pass.png" : "assets/cards/gi-primogem.png",
     badgeIcon: game === "hsr" ? "assets/cards/hsr-pass.png" : "assets/cards/gi-primogem.png",
@@ -547,8 +652,14 @@ function getServiceThumb(serviceId, game) {
   };
 }
 
+function getCardArt(svc) {
+  if (svc.image) return { img: svc.image };
+  return SERVICE_ARTWORK[svc.artKey || svc.id] || { img: svc.game === "hsr" ? "assets/cards/hsr-express.png" : "assets/cards/gi-mondstadt.png" };
+}
+
 function getTileOptionVisual(svc, item) {
-  const id = (item && item.id) || "";
+  if (item.image) return { src: item.image, isIcon: false };
+  const id = item.id || "";
   if (id.startsWith("if-")) return { src: "assets/cards/gi-if.png", isIcon: true };
   if (id.startsWith("m-dragonspine")) return { src: "assets/cards/gi-dragonspine.png", isIcon: false };
   if (id.startsWith("m-")) return { src: "assets/cards/gi-mondstadt.png", isIcon: false };
@@ -566,6 +677,8 @@ function getTileOptionVisual(svc, item) {
   if (id.startsWith("hsr-")) return { src: "assets/cards/hsr-pass.png", isIcon: true };
   if (id.startsWith("daily-") || id.startsWith("weekly-") || id.startsWith("monthly-") || id.startsWith("patch-") || id === "starter-care" || id === "sultan-sibuk") return { src: "assets/cards/gi-resin.png", isIcon: true };
   if (id === "story" || id === "archon" || id.includes("event") || id === "story-explore-mini") return { src: "assets/cards/gi-quest.png", isIcon: true };
+  // Maps the owner adds show the service's map picture until they upload one.
+  if (svc.subAreas) return { src: getCardArt(svc).img, isIcon: false };
   const fallback = getServiceThumb(svc.id, svc.game);
   return { src: fallback.badgeIcon || fallback.img, isIcon: Boolean(fallback.badgeIcon || fallback.isIcon) };
 }
@@ -609,18 +722,22 @@ function reloadCatalogFromSeed() {
   if (loading) loading.classList.remove("hidden");
 
   setTimeout(() => {
-    state.services = seedServices();
-    saveJSON(STORAGE_KEYS.SERVICES, state.services);
+    state.services = loadServices();
     if (loading) loading.classList.add("hidden");
     renderCatalogGrid();
   }, 250);
 }
 
+// Splits text into words, keeping version numbers such as 7.3 whole.
+function searchWords(text) {
+  return text.toLowerCase().match(/[a-z0-9]+(?:\.[0-9]+)*/g) || [];
+}
+
 // Ignores punctuation, so "nod krai", "nodkrai", and "Nod-Krai" all find the same services.
 function matchesSearch(svc, query) {
-  const options = (svc.variants || svc.subAreas || []).map((x) => x.label).join(" ");
-  const words = `${svc.title} ${svc.description} ${svc.category} ${svc.gameLabel} ${svc.game} ${options}`.toLowerCase().split(/[^a-z0-9]+/);
-  const queryWords = query.toLowerCase().split(/[^a-z0-9]+/).filter(Boolean);
+  const options = mainOptions(svc).map((x) => x.label).join(" ");
+  const words = searchWords(`${svc.title} ${svc.description} ${svc.category} ${svc.gameLabel} ${svc.game} ${options}`);
+  const queryWords = searchWords(query);
   if (queryWords.length === 0) return false;
   const joined = queryWords.join("");
   return queryWords.every((qw) => words.some((w) => w.includes(qw))) || (joined.length >= 5 && words.join("").includes(joined));
@@ -644,8 +761,7 @@ function renderCatalogGrid() {
   if (err) err.classList.add("hidden");
 
   const q = state.searchQuery.trim();
-  const list = state.services.filter((svc) => {
-    if (svc.active === false) return false;
+  const list = buyerCatalog().filter((svc) => {
     if (state.homeTab === "promo" && svc.category !== "Bundling & Promo") return false;
     if (state.homeTab === "genshin" && svc.game !== "genshin") return false;
     if (state.homeTab === "hsr" && svc.game !== "hsr") return false;
@@ -666,7 +782,7 @@ function renderCatalogGrid() {
 
   grid.innerHTML = list
     .map((svc) => {
-      const art = SERVICE_ARTWORK[svc.id] || { img: svc.image || (svc.game === "hsr" ? "assets/cards/hsr-express.png" : "assets/cards/gi-mondstadt.png") };
+      const art = getCardArt(svc);
       const bgMedia = art.isIcon
         ? `<div class="absolute inset-0 art-if flex items-center justify-center">
              <img src="${art.img}" alt="" width="96" height="96" class="h-24 w-24 object-contain drop-shadow-xl transition-transform duration-300 group-hover:scale-110" />
@@ -689,7 +805,7 @@ function renderCatalogGrid() {
         <div class="tile-artwork">
           ${bgMedia}
           <div class="relative z-10 flex items-center justify-between gap-1">
-            <span class="rounded-full px-2.5 py-0.5 text-[10px] uppercase tracking-wide ${badgeCls}">${soldOut ? "Slot Habis" : svc.discountLabel || svc.category}</span>
+            <span class="rounded-full px-2.5 py-0.5 text-[10px] uppercase tracking-wide ${badgeCls}">${soldOut ? "Slot Habis" : esc(svc.discountLabel || svc.category)}</span>
             ${badgeIconHTML}
           </div>
           <div class="relative z-10 mt-auto">
@@ -807,8 +923,11 @@ function renderTestimonials() {
 }
 
 function openOrderPage(serviceId, options = {}) {
-  const svc = options.customService || state.services.find((s) => s.id === serviceId);
-  if (!svc) return;
+  const svc = options.customService || findLiveService(serviceId);
+  if (!svc) {
+    showToast("Layanan ini sedang tutup. Pilih yang lain di katalog.");
+    return;
+  }
   state.activeService = svc;
   renderPaymentOptions();
   state.selectedAddonIds = [];
@@ -818,7 +937,7 @@ function openOrderPage(serviceId, options = {}) {
   if (vInput) vInput.value = "";
   const vFb = document.getElementById("opVoucherFeedback");
   if (vFb) {
-    vFb.innerHTML = 'Coba kode <button type="button" onclick="quickFillVoucher(\'SAFAVIN5K\')" class="tap-area font-mono font-bold text-teal-800 underline cursor-pointer">SAFAVIN5K</button> atau <button type="button" onclick="quickFillVoucher(\'THREADS10\')" class="tap-area font-mono font-bold text-teal-800 underline cursor-pointer">THREADS10</button>';
+    vFb.innerHTML = voucherHintHTML();
   }
 
   document.getElementById("opGameBadge").textContent = svc.gameLabel;
@@ -887,9 +1006,9 @@ function openOrderPage(serviceId, options = {}) {
         <label class="flex cursor-pointer items-center justify-between gap-2 rounded-xl border border-border bg-slate-50 px-3.5 py-2.5 min-h-[44px] text-xs hover:border-teal-700">
           <span class="flex items-center gap-2 text-slate-800">
             <input type="checkbox" data-addon="${ad.id}" onchange="toggleOpAddon('${ad.id}', this.checked)" class="accent-teal-700 h-4 w-4" />
-            <span>${ad.label}</span>
+            <span>${esc(ad.label)}</span>
           </span>
-          <span class="font-mono font-semibold text-teal-800 shrink-0">+${formatRupiah(ad.price)}</span>
+          <span class="font-mono font-semibold text-teal-800 shrink-0">+${formatRupiah(ad.price)}${ad.perQty && svc.allowQty ? " x jumlah" : ""}</span>
         </label>`
       )
       .join("");
@@ -908,7 +1027,7 @@ function openOrderPage(serviceId, options = {}) {
 function renderOpSpeedTiers() {
   const grid = document.getElementById("opSpeedGrid");
   if (!grid) return;
-  grid.innerHTML = (window.STORE_CONFIG.speedTiers || [])
+  grid.innerHTML = speedTiers()
     .map((t) => {
       const sel = state.selectedSpeedId === t.id;
       const isVip = t.id === "vip";
@@ -986,8 +1105,16 @@ function renderOpSpeedTiers() {
     .join("");
 }
 
+const VIP_ADDON_IDS = ["vip", "vip-region"];
+
+// Once the owner has edited a service, their own "Prioritas antrian" choice decides.
+function isPriorityAddon(svc, addon) {
+  return svc.edited ? Boolean(addon.priority) : VIP_ADDON_IDS.includes(addon.id);
+}
+
 function isVipAddon(id) {
-  return id === "vip" || id === "vip-region";
+  const addon = (state.activeService.addons || []).find((ad) => ad.id === id);
+  return Boolean(addon) && isPriorityAddon(state.activeService, addon);
 }
 
 // The VIP add-on and a paid speed tier both buy queue priority, so only one can be charged.
@@ -1002,6 +1129,10 @@ function selectOpSpeed(speedId) {
   }
   renderOpSpeedTiers();
   recalcOrderPage();
+}
+
+function optionTagHTML(option) {
+  return option.tag ? `<span class="option-tag">${esc(option.tag)}</span>` : "";
 }
 
 function renderOpTiles() {
@@ -1019,7 +1150,8 @@ function renderOpTiles() {
             <span class="flex items-start gap-2.5 w-full">
               <img src="${vis.src}" alt="" width="34" height="34" class="h-9 w-9 rounded-lg shrink-0 border border-border ${vis.isIcon ? "bg-slate-900 p-1 object-contain" : "object-cover"}" />
               <span class="min-w-0 flex-1 space-y-1">
-                <span class="block text-xs font-semibold text-slate-900 leading-snug">${v.label}</span>
+                <span class="block text-xs font-semibold text-slate-900 leading-snug">${esc(v.label)}</span>
+                ${optionTagHTML(v)}
                 <span class="block tabular-nums text-sm font-bold text-teal-800">${formatRupiah(v.price)}</span>
               </span>
             </span>
@@ -1037,9 +1169,10 @@ function renderOpTiles() {
               <img src="${vis.src}" alt="" width="36" height="36" class="h-9 w-9 rounded-lg shrink-0 border border-border ${vis.isIcon ? "bg-slate-900 p-1 object-contain" : "object-cover"}" />
               <span class="min-w-0 flex-1 space-y-1">
                 <span class="flex w-full items-start justify-between gap-2">
-                  <span class="text-xs font-semibold text-slate-900 leading-snug">${a.label}</span>
+                  <span class="text-xs font-semibold text-slate-900 leading-snug">${esc(a.label)}</span>
                   <span aria-hidden="true" class="h-4 w-4 rounded border ${sel ? "bg-teal-700 border-teal-700 text-white" : "border-slate-500"} flex items-center justify-center text-[10px] shrink-0">${sel ? "✓" : ""}</span>
                 </span>
+                ${optionTagHTML(a)}
                 <span class="block tabular-nums text-sm font-bold text-teal-800">${formatRupiah(a.price)}</span>
               </span>
             </span>
@@ -1051,7 +1184,7 @@ function renderOpTiles() {
 
 function hasEndgame(svc, variantId) {
   const variant = (svc.variants || []).find((v) => v.id === variantId);
-  return Boolean(variant && variant.endgame) || Boolean(svc.custom && svc.category === "Endgame");
+  return Boolean(variant && variant.endgame);
 }
 
 function renderEndgameNote() {
@@ -1097,6 +1230,20 @@ function adjustOpQty(delta) {
   const max = Number(inp.max) || 99;
   inp.value = Math.min(max, Math.max(1, (Number(inp.value) || 1) + delta));
   recalcOrderPage();
+}
+
+// Only these codes are advertised; codes the owner adds later stay private.
+const PUBLIC_VOUCHERS = ["SAFAVIN5K", "THREADS10"];
+
+function publicVouchers() {
+  return state.vouchers.filter((v) => v.active !== false && PUBLIC_VOUCHERS.includes(v.code));
+}
+
+function voucherHintHTML() {
+  const buttons = publicVouchers().map(
+    (v) => `<button type="button" onclick="quickFillVoucher('${v.code}')" class="tap-area font-mono font-bold text-teal-800 underline cursor-pointer">${v.code}</button>`
+  );
+  return buttons.length ? `Coba kode ${buttons.join(" atau ")}` : "Tulis kode promo atau referral kalau punya.";
 }
 
 function quickFillVoucher(code) {
@@ -1197,7 +1344,7 @@ function computeOrderPageSummary() {
       });
   }
 
-  const speedTier = (window.STORE_CONFIG.speedTiers || []).find((t) => t.id === state.selectedSpeedId);
+  const speedTier = speedTiers().find((t) => t.id === state.selectedSpeedId);
   if (speedTier && speedTier.price > 0) {
     subtotal += speedTier.price;
     parts.push(`Kecepatan ${speedTier.label}`);
@@ -1295,6 +1442,11 @@ function submitOrderPage(e) {
     showToast("Slot promo sudah habis. Pilih paket reguler di katalog.");
     return;
   }
+  // A service can close at midnight while a buyer is still filling in the form.
+  if (!svc.id.startsWith("custom-") && !findLiveService(svc.id)) {
+    showToast("Layanan ini baru saja ditutup. Pilih yang lain di katalog.");
+    return;
+  }
 
   const { total, payNow, details, discount } = computeOrderPageSummary();
   const usedVoucherCode = discount > 0 && state.appliedVoucher ? state.appliedVoucher.code : "";
@@ -1385,7 +1537,7 @@ function switchCalcTab(tab) {
 function renderMultiBundleCalc() {
   const list = document.getElementById("bundleCalcList");
   if (!list) return;
-  const activeServices = state.services.filter((s) => s.active !== false);
+  const activeServices = buyerCatalog();
   state.selectedBundleIds = state.selectedBundleIds.filter((id) => activeServices.some((s) => s.id === id && !isPromoSoldOut(s)));
   list.innerHTML = activeServices
     .map((s) => {
@@ -1419,19 +1571,24 @@ function toggleBundleItem(serviceId) {
   renderMultiBundleCalc();
 }
 
-function updateBundleCalcSummary() {
-  const chosen = state.services.filter((s) => state.selectedBundleIds.includes(s.id));
-  const raw = chosen.reduce((sum, s) => sum + s.basePrice, 0);
-  const hasDisc = chosen.length >= 2;
-  const finalTotal = hasDisc ? Math.floor(raw * 0.95) : raw;
+function chosenBundle() {
+  const services = buyerCatalog().filter((s) => state.selectedBundleIds.includes(s.id));
+  const raw = services.reduce((sum, s) => sum + s.basePrice, 0);
+  const discountPct = services.length >= 2 ? state.catalogSettings.bundleDiscountPct : 0;
+  return { services, discountPct, total: Math.floor((raw * (100 - discountPct)) / 100) };
+}
 
-  document.getElementById("bundleCalcCount").textContent = `${chosen.length} paket dipilih${hasDisc ? " (Diskon Borongan 5% aktif)" : " (pilih 2+ paket untuk diskon 5%)"}`;
-  document.getElementById("bundleCalcTotal").textContent = formatRupiah(finalTotal);
-  document.getElementById("bundleCalcDiscTag").classList.toggle("hidden", !hasDisc);
+function updateBundleCalcSummary() {
+  const { services, discountPct, total } = chosenBundle();
+  const pct = state.catalogSettings.bundleDiscountPct;
+  const note = discountPct ? ` (Diskon Borongan ${pct}% aktif)` : pct ? ` (pilih 2+ paket untuk diskon ${pct}%)` : "";
+  document.getElementById("bundleCalcCount").textContent = `${services.length} paket dipilih${note}`;
+  document.getElementById("bundleCalcTotal").textContent = formatRupiah(total);
+  document.getElementById("bundleCalcDiscTag").classList.toggle("hidden", !discountPct);
 }
 
 function orderFromMultiBundle() {
-  const chosen = state.services.filter((s) => state.selectedBundleIds.includes(s.id));
+  const { services: chosen, discountPct, total } = chosenBundle();
   if (chosen.length === 0) {
     showToast("Pilih minimal 1 paket dulu di kalkulator borongan.");
     return;
@@ -1441,9 +1598,6 @@ function orderFromMultiBundle() {
     showToast(`Sisa slot promo ${state.promoSlotsLeft}, kurangi paket promo yang dicentang.`);
     return;
   }
-  const raw = chosen.reduce((sum, s) => sum + s.basePrice, 0);
-  const hasDisc = chosen.length >= 2;
-  const finalTotal = hasDisc ? Math.floor(raw * 0.95) : raw;
   const names = chosen.map((s) => s.title).join(" + ");
 
   const customService = {
@@ -1453,44 +1607,42 @@ function orderFromMultiBundle() {
     category: "Borongan Custom",
     title: `Paket Borongan (${chosen.length} Layanan)`,
     description: names,
-    basePrice: finalTotal,
+    basePrice: total,
     promoSlotCount,
-    variants: [{ id: "multi-bundle-selected", label: names + (hasDisc ? " (Termasuk Diskon 5%)" : ""), price: finalTotal, endgame: chosen.some((s) => hasEndgame(s, s.variants && s.variants[0].id)) }],
+    variants: [{ id: "multi-bundle-selected", label: names + (discountPct ? ` (Termasuk Diskon ${discountPct}%)` : ""), price: total, endgame: chosen.some((s) => cheapestOption(s).endgame) }],
     addons: [],
     allowQty: false,
   };
   openOrderPage("custom-multi-bundle", { customService });
 }
 
-const CALC_EXPLORE_REGIONS = {
-  1500: [
-    { id: "m-pct", name: "Mondstadt" },
-    { id: "l-pct", name: "Liyue" },
-  ],
-  2000: [
-    { id: "i-pct", name: "Inazuma" },
-    { id: "s-pct", name: "Sumeru" },
-    { id: "f-pct", name: "Fontaine" },
-    { id: "n-pct", name: "Natlan" },
-    { id: "nk-pct", name: "Nod-Krai" },
-  ],
-};
-
-// The IF calculator reads the catalog so its price always matches the order page.
-function syncCalcIfOptions() {
+// The calculators read the catalog so their prices always match the order page.
+function syncCalcIfOptions(svc) {
   const sel = document.getElementById("calcIfSpeed");
-  const svc = state.services.find((s) => s.id === "gi-intertwined-fate");
-  if (!sel || !svc) return;
-  const current = svc.variants.some((v) => v.id === sel.value) ? sel.value : "if-express";
+  const btn = document.getElementById("calcIfOrderBtn");
+  sel.disabled = !svc;
+  btn.disabled = !svc;
+  btn.textContent = svc ? "Pesan IF" : "Sedang Tutup";
+  if (!svc) return;
+  const current = [sel.value, "if-express"].find((id) => svc.variants.some((v) => v.id === id)) || svc.variants[0].id;
   sel.innerHTML = svc.variants
-    .map((v) => `<option value="${v.id}">${v.label.replace(/\s*\(.*\)$/, "")}: ${formatRupiah(v.price)}/IF</option>`)
+    .map((v) => `<option value="${v.id}">${esc(v.label.replace(/\s*\(.*\)$/, ""))}: ${formatRupiah(v.price)}/IF</option>`)
     .join("");
   sel.value = current;
 }
 
+function selectedExploreRate() {
+  const sel = document.getElementById("calcExpRegion");
+  const rates = state.catalogSettings.exploreRates;
+  const rate = [sel.value, "n-pct"].map((id) => rates.find((r) => r.id === id)).find(Boolean) || rates[0];
+  sel.innerHTML = rates.map((r) => `<option value="${r.id}">${esc(r.label)} (${formatRupiah(r.price)}/1%)</option>`).join("");
+  sel.value = rate.id;
+  return rate;
+}
+
 function updateQuickCalc() {
-  syncCalcIfOptions();
-  const ifSvc = state.services.find((s) => s.id === "gi-intertwined-fate");
+  const ifSvc = findLiveService("gi-intertwined-fate");
+  syncCalcIfOptions(ifSvc);
   const ifVariant = ifSvc && ifSvc.variants.find((v) => v.id === document.getElementById("calcIfSpeed").value);
   const ifSpeed = ifVariant ? ifVariant.price : 0;
   const ifQty = Number(document.getElementById("calcIfQty").value);
@@ -1499,15 +1651,13 @@ function updateQuickCalc() {
   if (primoEl) primoEl.textContent = `${(ifQty * 160).toLocaleString("id-ID")} Primogem`;
   document.getElementById("calcIfResult").textContent = formatRupiah(ifSpeed * ifQty);
 
-  const expRate = Number(document.getElementById("calcExpRegion").value);
+  const rate = selectedExploreRate();
   const expPct = Number(document.getElementById("calcExpPct").value);
   document.getElementById("calcExpPctLabel").textContent = `${expPct}%`;
-  document.getElementById("calcExpResult").textContent = formatRupiah(expRate * expPct);
+  document.getElementById("calcExpResult").textContent = formatRupiah(rate.price * expPct);
   const expThumb = document.getElementById("calcExpThumb");
-  if (expThumb) {
-    expThumb.src = expRate === 1500 ? "assets/cards/gi-mondstadt.png" : "assets/cards/gi-natlan.png";
-    expThumb.alt = expRate === 1500 ? "Map Mondstadt dan Liyue" : "Map Inazuma hingga Nod-Krai";
-  }
+  expThumb.src = getTileOptionVisual({ id: "custom-explore-pct", game: "genshin" }, rate).src;
+  expThumb.alt = `Map ${rate.label}`;
 }
 
 function orderFromCalculator(mode) {
@@ -1520,9 +1670,8 @@ function orderFromCalculator(mode) {
     return;
   }
 
-  const rate = Number(document.getElementById("calcExpRegion").value);
+  const rate = selectedExploreRate();
   const pct = Number(document.getElementById("calcExpPct").value);
-  const price = rate * pct;
   const customService = {
     id: "custom-explore-pct",
     game: "genshin",
@@ -1530,12 +1679,12 @@ function orderFromCalculator(mode) {
     category: "Eksplorasi",
     title: `Eksplorasi Tambahan ${pct}%`,
     description: `Menaikkan eksplorasi satu region sebesar ${pct}%. Pilih region di bawah, lalu tulis nama areanya di Catatan Penjoki.`,
-    basePrice: price,
-    variants: CALC_EXPLORE_REGIONS[rate].map((r) => ({ id: r.id, label: `${r.name}: Eksplorasi ${pct}%`, price })),
-    addons: [{ id: "quest-pra", label: "Tambah Quest Prasyarat (+Rp 10.000/WQ)", price: 10000 }],
+    basePrice: rate.price * pct,
+    variants: state.catalogSettings.exploreRates.map((r) => ({ id: r.id, label: `${r.label}: Eksplorasi ${pct}%`, price: r.price * pct })),
+    addons: [{ id: "quest-pra", label: "Tambah 1 World Quest Prasyarat", price: state.catalogSettings.questPrice }],
     allowQty: false,
   };
-  openOrderPage(customService.id, { customService });
+  openOrderPage(customService.id, { customService, presetVariantId: rate.id });
 }
 
 let countdownInterval = null;
@@ -2390,6 +2539,7 @@ function switchOwnerTab(tab) {
   });
   // Keep whatever the owner has typed but not saved yet.
   if (tab === "settings" && !state.settingsDirty) renderStoreSettings();
+  if (tab === "catalog" && !state.ratesDirty) renderRates();
 }
 
 function renderSettingsWarning() {
@@ -2531,133 +2681,12 @@ function saveStoreSettings(e) {
 }
 
 // ---------- Services added by the owner ----------
-const SERVICE_IMAGE_MAX_CHARS = 120000;
-
-function setServiceFormStatus(text, colorCls = "text-slate-600") {
-  const el = document.getElementById("svcStatus");
-  el.textContent = text;
-  el.className = `text-xs font-semibold ${colorCls}`;
-}
-
-function renderServiceImagePreview() {
-  const game = document.getElementById("svcGame").value;
-  document.getElementById("svcPreview").src = state.serviceImageDraft || (game === "hsr" ? "assets/cards/hsr-express.png" : "assets/cards/gi-mondstadt.png");
-  document.getElementById("svcImageRemove").classList.toggle("hidden", !state.serviceImageDraft);
-}
-
-function openServiceForm(serviceId) {
-  const svc = state.services.find((s) => s.id === serviceId && s.custom);
-  state.editingServiceId = svc ? svc.id : null;
-  state.serviceImageDraft = svc ? svc.image : "";
-  document.getElementById("svcForm").reset();
-  document.getElementById("svcFormTitle").textContent = svc ? "Edit Layanan" : "Layanan Baru";
-  if (svc) {
-    document.getElementById("svcTitle").value = svc.title;
-    document.getElementById("svcGame").value = svc.game;
-    document.getElementById("svcCategory").value = svc.category;
-    document.getElementById("svcPrice").value = svc.basePrice;
-    document.getElementById("svcEta").value = svc.eta;
-    document.getElementById("svcDesc").value = svc.description;
-  }
-  setServiceFormStatus("");
-  renderServiceImagePreview();
-  document.getElementById("svcForm").classList.remove("hidden");
-  document.getElementById("svcTitle").focus();
-}
-
-function closeServiceForm() {
-  state.editingServiceId = null;
-  document.getElementById("svcForm").classList.add("hidden");
-  document.getElementById("svcAddBtn").focus();
-}
-
-async function handleServiceImage(e) {
-  const input = e.target;
-  const file = input.files && input.files[0];
-  if (!file) return;
-  const editingId = state.editingServiceId;
-  setServiceFormStatus("Memproses gambar...");
-  let data;
-  try {
-    data = await compressImage(file, SERVICE_IMAGE_MAX_CHARS, [960, 720, 480]);
-  } catch {
-    input.value = "";
-    setServiceFormStatus("Gambar tidak terbaca. Pakai JPG atau PNG.", "text-rose-800");
-    return;
-  }
-  // The owner may have opened another service while the image was being processed.
-  if (state.editingServiceId !== editingId) return;
-  state.serviceImageDraft = data;
-  renderServiceImagePreview();
-  setServiceFormStatus("");
-}
-
-function removeServiceImage() {
-  state.serviceImageDraft = "";
-  document.getElementById("svcImage").value = "";
-  renderServiceImagePreview();
-}
-
-function commitServices(nextServices) {
-  if (!saveJSON(STORAGE_KEYS.SERVICES, nextServices)) return false;
-  state.services = nextServices;
-  renderOwnerDashboard();
-  renderCatalogGrid();
-  return true;
-}
-
-function saveService(e) {
-  e.preventDefault();
-  const title = document.getElementById("svcTitle").value.trim();
-  const description = document.getElementById("svcDesc").value.trim();
-  const game = document.getElementById("svcGame").value;
-  const price = Number(document.getElementById("svcPrice").value);
-  if (!title || !description) {
-    setServiceFormStatus("Nama dan deskripsi tidak boleh kosong.", "text-rose-800");
-    return;
-  }
-  const existing = state.services.find((s) => s.id === state.editingServiceId);
-  const svc = {
-    id: existing ? existing.id : `own-${Date.now()}`,
-    custom: true,
-    game,
-    gameLabel: game === "hsr" ? "Honkai: Star Rail" : "Genshin Impact",
-    category: document.getElementById("svcCategory").value,
-    title,
-    description,
-    image: state.serviceImageDraft,
-    basePrice: price,
-    eta: document.getElementById("svcEta").value.trim(),
-    active: existing ? existing.active : true,
-    variants: [{ id: "own-main", label: "1 Paket", price }],
-    addons: [],
-    allowQty: false,
-  };
-  const next = existing ? state.services.map((s) => (s.id === svc.id ? svc : s)) : [svc, ...state.services];
-  if (!commitServices(next)) {
-    setServiceFormStatus("Gagal disimpan karena penyimpanan browser penuh. Pakai gambar yang lebih kecil.", "text-rose-800");
-    return;
-  }
-  closeServiceForm();
-  showToast(existing ? "Layanan diperbarui" : "Layanan ditambahkan ke katalog");
-}
-
-function deleteService(serviceId, btn) {
-  if (!btn.dataset.confirm) {
-    btn.dataset.confirm = "1";
-    btn.textContent = "Yakin hapus?";
-    return;
-  }
-  if (state.editingServiceId === serviceId) closeServiceForm();
-  if (commitServices(state.services.filter((s) => s.id !== serviceId))) showToast("Layanan dihapus dari katalog");
-}
-
 function renderOwnerDashboard() {
   const totalRevenue = state.orders.reduce((s, o) => s + cashReceived(o), 0);
   const totalValue = state.orders.reduce((s, o) => s + (o.total || 0), 0);
   const doneCount = state.orders.filter((o) => o.status === "Selesai").length;
 
-  document.getElementById("ownerPromoSlotsInput").value = state.promoSlotsLeft;
+  syncPromoSlotsUI();
   document.getElementById("ownerStats").innerHTML = `
     <div class="rounded-2xl border border-border bg-white p-4"><span class="text-xs text-slate-600">Kas Masuk (Terbayar)</span><p class="mt-1 font-mono text-xl font-extrabold text-emerald-800">${formatRupiah(totalRevenue)}</p></div>
     <div class="rounded-2xl border border-border bg-white p-4"><span class="text-xs text-slate-600">Total Nilai Order</span><p class="mt-1 font-mono text-xl font-extrabold text-slate-900">${formatRupiah(totalValue)}</p></div>
@@ -2708,89 +2737,8 @@ function renderOwnerDashboard() {
     )
     .join("");
 
-  document.getElementById("ownerCatalogTable").innerHTML = state.services
-    .map(
-      (svc) => `
-      <tr>
-        <td class="py-2.5 pr-3">
-          <span class="block font-semibold text-slate-900 leading-snug break-words">${esc(svc.title)}</span>
-          <span class="block sm:hidden text-xs text-slate-600">${svc.gameLabel}</span>
-          ${svc.custom
-            ? `<span class="flex flex-wrap gap-2 pt-1">
-                <button type="button" onclick="openServiceForm('${svc.id}')" class="btn-outline px-3 text-xs">Edit</button>
-                <button type="button" onclick="deleteService('${svc.id}', this)" class="btn-outline px-3 text-xs text-rose-800">Hapus</button>
-              </span>`
-            : ""}
-        </td>
-        <td class="py-2.5 pr-3 text-slate-700 hidden sm:table-cell">
-          <span class="inline-flex items-center gap-1.5">
-            <img src="${getGameIcon(svc.game)}" alt="" width="18" height="18" class="h-[18px] w-[18px] rounded object-cover shrink-0 border border-border" />
-            <span>${svc.gameLabel}</span>
-          </span>
-        </td>
-        <td class="py-2.5 pr-3">
-          ${svc.subAreas && svc.subAreas.length
-            ? `<span class="text-xs text-slate-600">Mulai</span> <span id="area-min-${svc.id}" class="block font-mono font-bold text-slate-900">${formatRupiah(svc.basePrice)}</span>`
-            : `<label for="price-${svc.id}" class="sr-only">Harga ${esc(svc.title)}</label>
-                        <input id="price-${svc.id}" type="number" inputmode="numeric" step="1000" value="${svc.basePrice}" onchange="ownerUpdatePrice('${svc.id}', this.value)" class="input-light w-24 sm:w-28 font-mono px-2" />`}
-        </td>
-        <td class="py-2.5 text-right"><button type="button" onclick="ownerToggleActive('${svc.id}')" class="rounded-full min-h-[44px] sm:min-h-[36px] px-3 text-xs font-semibold cursor-pointer ${svc.active !== false ? "bg-emerald-100 text-emerald-900" : "bg-slate-200 text-slate-700"}">${svc.active !== false ? "Aktif" : "Off"}</button></td>
-      </tr>
-      ${svc.subAreas && svc.subAreas.length ? renderOwnerAreaPrices(svc) : ""}`
-    )
-    .join("");
-}
-
-function renderOwnerAreaPrices(svc) {
-  return `
-      <tr>
-        <td colspan="4" class="pb-3">
-          <details class="rounded-xl border border-border bg-slate-50 px-3.5">
-            <summary class="cursor-pointer py-3 text-xs font-semibold text-teal-800">Ubah harga ${svc.subAreas.length} area</summary>
-            <div class="grid gap-2.5 sm:grid-cols-2 pb-4">
-              ${svc.subAreas
-                .map(
-                  (a) => `
-                <div class="flex items-center justify-between gap-2">
-                  <label for="area-${svc.id}-${a.id}" class="min-w-0 text-xs text-slate-700">${a.label}</label>
-                  <input id="area-${svc.id}-${a.id}" type="number" inputmode="numeric" min="1000" step="1000" value="${a.price}" onchange="ownerUpdateAreaPrice('${svc.id}', '${a.id}', this)" class="input-light w-24 sm:w-28 shrink-0 font-mono px-2" />
-                </div>`
-                )
-                .join("")}
-            </div>
-          </details>
-        </td>
-      </tr>`;
-}
-
-function ownerUpdateAreaPrice(serviceId, areaId, input) {
-  const svc = state.services.find((s) => s.id === serviceId);
-  const area = svc && svc.subAreas.find((a) => a.id === areaId);
-  if (!area) return;
-  area.price = Math.max(1000, Number(input.value) || area.price);
-  input.value = area.price;
-  syncAreaBasePrice(svc);
-  document.getElementById(`area-min-${serviceId}`).textContent = formatRupiah(svc.basePrice);
-  saveJSON(STORAGE_KEYS.SERVICES, state.services);
-  showToast(`Harga "${area.label}" diubah ke ${formatRupiah(area.price)}`);
-}
-
-function ownerUpdatePrice(serviceId, newPrice) {
-  const svc = state.services.find((s) => s.id === serviceId);
-  if (!svc) return;
-  const val = Math.max(1000, Number(newPrice) || svc.basePrice);
-  svc.basePrice = val;
-  if (svc.variants && svc.variants[0]) svc.variants[0].price = val;
-  saveJSON(STORAGE_KEYS.SERVICES, state.services);
-  showToast(`Harga "${svc.title}" diubah ke ${formatRupiah(val)}`);
-}
-
-function ownerToggleActive(serviceId) {
-  const svc = state.services.find((s) => s.id === serviceId);
-  if (!svc) return;
-  svc.active = svc.active === false ? true : false;
-  saveJSON(STORAGE_KEYS.SERVICES, state.services);
-  renderOwnerDashboard();
+  renderOwnerCatalog();
+  renderPriceLog();
 }
 
 function ownerAddVoucher(e) {
@@ -2897,14 +2845,21 @@ function submitOrderReview(e) {
   showToast("Ulasan tersimpan dan tampil di Storefront");
 }
 
-function updatePromoSlots(val) {
-  state.promoSlotsLeft = Math.max(0, Math.min(10, Number(val) || 0));
+function updatePromoSlots() {
+  const read = (id) => Math.round(Number(document.getElementById(id).value) || 0);
+  const total = Math.min(999, Math.max(1, read("ownerPromoTotalInput")));
+  state.catalogSettings = { ...state.catalogSettings, promoSlotsTotal: total };
+  state.promoSlotsLeft = Math.min(total, Math.max(0, read("ownerPromoSlotsInput")));
+  saveJSON(STORAGE_KEYS.CATALOG_SETTINGS, state.catalogSettings);
   saveJSON(STORAGE_KEYS.PROMO_SLOTS, state.promoSlotsLeft);
   syncPromoSlotsUI();
 }
 
 function syncPromoSlotsUI() {
-  document.getElementById("promoSlotsText").textContent = `${state.promoSlotsLeft}/${window.STORE_CONFIG.promoOpeningSlotsTotal} Slot`;
+  const total = state.catalogSettings.promoSlotsTotal;
+  document.getElementById("promoSlotsText").textContent = `${state.promoSlotsLeft}/${total} Slot`;
+  document.getElementById("ownerPromoSlotsInput").value = state.promoSlotsLeft;
+  document.getElementById("ownerPromoTotalInput").value = total;
 }
 
 function setPosterTab(tab) {
@@ -2919,24 +2874,22 @@ function setPosterTab(tab) {
   renderPricelistPoster();
 }
 
+function posterServices() {
+  return buyerCatalog().filter((s) => (state.posterTab === "promo" ? s.category === "Bundling & Promo" : s.game === state.posterTab));
+}
+
 function renderPricelistPoster() {
   const wrap = document.getElementById("posterCanvasWrap");
   if (!wrap) return;
-  const tab = state.posterTab;
-
-  const filtered = state.services.filter((s) => {
-    if (s.active === false) return false;
-    if (tab === "promo") return s.category === "Bundling & Promo";
-    if (tab === "genshin") return s.game === "genshin";
-    return s.game === "hsr";
-  });
+  const filtered = posterServices();
 
   const headingMap = {
-    promo: { badge: "PROMO OPENING 10 SLOT", title: "BUNDLING HEMAT SAFAVIN STORE", sub: "Genshin Impact & Honkai: Star Rail · Bisa DP 50% & Rekber" },
+    promo: { badge: `PROMO OPENING ${state.catalogSettings.promoSlotsTotal} SLOT`, title: "BUNDLING HEMAT SAFAVIN STORE", sub: "Genshin Impact & Honkai: Star Rail · Bisa DP 50% & Rekber" },
     genshin: { badge: "PRICELIST GENSHIN IMPACT", title: "JOKI GENSHIN: SAFAVIN STORE", sub: "Rawat Akun · Intertwined Fate · Endgame · Eksplorasi 100%" },
     hsr: { badge: "PRICELIST HONKAI: STAR RAIL", title: "JOKI HSR: SAFAVIN STORE", sub: "Rawat Akun · MoC / PF / AS · Divergent Universe · Story" },
   };
-  const meta = headingMap[tab];
+  const meta = headingMap[state.posterTab];
+  const [voucher] = publicVouchers();
 
   wrap.innerHTML = `
     <div class="flex flex-wrap items-center justify-between gap-4 border-b border-white/15 pb-5">
@@ -2957,7 +2910,7 @@ function renderPricelistPoster() {
     <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
       ${filtered
         .map((svc) => {
-          const rows = (svc.variants || svc.subAreas || []).slice(0, 4);
+          const rows = mainOptions(svc);
           const art = getServiceThumb(svc.id, svc.game);
           return `
           <div class="min-w-0 overflow-hidden rounded-2xl bg-slate-800/90 border border-white/15 p-3.5 sm:p-4 space-y-2.5">
@@ -2967,7 +2920,7 @@ function renderPricelistPoster() {
                 <div class="min-w-0 flex-1">
                   <span class="flex items-center gap-1.5 truncate text-[11px] font-bold uppercase tracking-wider text-teal-300">
                     <img src="${getGameIcon(svc.game)}" alt="" width="16" height="16" class="h-4 w-4 rounded object-cover shrink-0" />
-                    <span class="truncate">${svc.gameLabel} · ${svc.category}</span>
+                    <span class="truncate">${svc.gameLabel} · ${esc(svc.category)}</span>
                   </span>
                   <h4 class="text-sm font-bold text-white leading-snug break-words">${esc(svc.title)}</h4>
                 </div>
@@ -2979,7 +2932,7 @@ function renderPricelistPoster() {
                 .map(
                   (r) => `
                 <li class="flex items-start justify-between gap-2 text-slate-100">
-                  <span class="min-w-0 flex-1 leading-snug break-words">${r.label}</span>
+                  <span class="min-w-0 flex-1 leading-snug break-words">${esc(r.label)}</span>
                   <span class="font-mono font-bold text-teal-200 shrink-0">${formatRupiah(r.price)}</span>
                 </li>`
                 )
@@ -2998,19 +2951,14 @@ function renderPricelistPoster() {
         <span>Bisa DP 50% / Rekber</span>
         <span>Live Order Room Anti Bentrok</span>
       </div>
-      <span class="font-mono text-amber-300 font-bold">Kode Promo: SAFAVIN5K (-5K)</span>
+      ${voucher ? `<span class="font-mono text-amber-300 font-bold">Kode Promo: ${voucher.code} (${voucher.label})</span>` : ""}
     </div>
   `;
 }
 
 function copyPricelistText() {
-  const tab = state.posterTab;
-  const filtered = state.services.filter((s) => {
-    if (s.active === false) return false;
-    if (tab === "promo") return s.category === "Bundling & Promo";
-    if (tab === "genshin") return s.game === "genshin";
-    return s.game === "hsr";
-  });
+  const [voucher] = publicVouchers();
+  const filtered = posterServices();
 
   const lines = [
     `[OPEN JASA JOKI GENSHIN & HSR: SAFAVIN STORE]`,
@@ -3018,7 +2966,7 @@ function copyPricelistText() {
     ``,
     ...filtered.map((s) => `- ${s.title} (${s.gameLabel}): Mulai ${formatRupiah(s.basePrice)}`),
     ``,
-    `Kode promo: SAFAVIN5K (Potongan Rp 5.000)`,
+    ...(voucher ? [`Kode promo: ${voucher.code} (${voucher.label})`] : []),
     `Payment: ${activePaymentMethods().map((m) => m.name).join(" · ")}`,
   ];
   navigator.clipboard.writeText(lines.join("\n")).then(() => showToast("Teks pricelist promosi disalin"));
@@ -3158,7 +3106,7 @@ document.addEventListener("DOMContentLoaded", () => {
   bindTablistArrows(document.querySelector('[aria-label="Menu dashboard Owner"]'), ".owner-tab");
 
   if (state.user) registerReferralCode(state.user.referralCode);
-  syncPromoSlotsUI();
+  syncCatalogTexts();
   syncPaymentTexts();
   syncAuthUI();
   updateNavBadges();

@@ -28,6 +28,18 @@ window.STORE_CONFIG = {
     { id: "express", label: "Express", price: 5000, bars: 2, tag: "Antrian Cepat", note: "Lewati antrian reguler", mascot: "assets/mascot-run.png" },
     { id: "vip", label: "Super VIP", price: 10000, bars: 3, tag: "Prioritas #1", note: "Dikerjakan paling awal", mascot: "assets/mascot/mascot-vip-crown.png" },
   ],
+  // Starting values for the owner's "Tarif Kalkulator dan Biaya Lain" form. price is per 1% of exploration.
+  exploreRates: [
+    { id: "m-pct", label: "Mondstadt", price: 1500 },
+    { id: "l-pct", label: "Liyue", price: 1500 },
+    { id: "i-pct", label: "Inazuma", price: 2000 },
+    { id: "s-pct", label: "Sumeru", price: 2000 },
+    { id: "f-pct", label: "Fontaine", price: 2000 },
+    { id: "n-pct", label: "Natlan", price: 2000 },
+    { id: "nk-pct", label: "Nod-Krai", price: 2000 },
+  ],
+  questPrice: 10000,
+  bundleDiscountPct: 5,
   // Methods with active: false stay hidden at checkout until the owner fills them in under Pengaturan Toko.
   paymentMethods: [
     { id: "QRIS", name: "QRIS", note: "E-Wallet & Bank" },
@@ -167,7 +179,7 @@ window.SERVICES_DATA = [
       { id: "starter-care", label: "Promo Opening: Rawat Akun 7 Hari + Spiral Abyss 9-12", price: 20000, endgame: true },
     ],
     addons: [
-      { id: "vip", label: "Opsi VIP Prioritas (+Rp 5.000)", price: 5000 },
+      { id: "vip", label: "Opsi VIP Prioritas", price: 5000 },
     ],
     allowQty: false,
   },
@@ -222,7 +234,7 @@ window.SERVICES_DATA = [
       { id: "explore-natlan-free", label: "Explore Natlan 5.0 + Free 1-2 World Quest Prasyarat", price: 130000 },
     ],
     addons: [
-      { id: "vip", label: "Opsi VIP Prioritas (+Rp 5.000)", price: 5000 },
+      { id: "vip", label: "Opsi VIP Prioritas", price: 5000 },
     ],
     allowQty: false,
   },
@@ -324,7 +336,7 @@ window.SERVICES_DATA = [
     ],
     basePrice: 3000,
     normalPrice: 4000,
-    discountLabel: "MULAI 3K",
+    discountLabel: "HARIAN",
     eta: "1-42 Hari",
     status: "Open Slot",
     popular: true,
@@ -338,7 +350,7 @@ window.SERVICES_DATA = [
       { id: "patch-prem", label: "1 Patch / 42 Hari Premium (+ Build 1 Karakter)", price: 140000 },
     ],
     addons: [
-      { id: "vip", label: "Prioritas Jam Login (VIP +Rp 5.000)", price: 5000 },
+      { id: "vip", label: "Prioritas Jam Login (VIP)", price: 5000 },
     ],
     allowQty: true,
     qtyLabel: "Jumlah Hari / Paket",
@@ -369,10 +381,10 @@ window.SERVICES_DATA = [
       { id: "if-super", label: "IF Super Express (Prioritas Utama)", price: 6000 },
     ],
     addons: [
-      { id: "low-sf", label: "Low Explore Snezhnaya & Fontaine (+Rp 500/IF)", price: 500, perQty: true },
-      { id: "low-f", label: "Low Explore Fontaine saja (+Rp 1.000/IF)", price: 1000, perQty: true },
-      { id: "newbie", label: "Akun Newbie (+Rp 500/IF)", price: 500, perQty: true },
-      { id: "vip", label: "Opsi VIP (+Rp 1.000)", price: 1000, perQty: false },
+      { id: "low-sf", label: "Low Explore Snezhnaya & Fontaine", price: 500, perQty: true },
+      { id: "low-f", label: "Low Explore Fontaine saja", price: 1000, perQty: true },
+      { id: "newbie", label: "Akun Newbie", price: 500, perQty: true },
+      { id: "vip", label: "Opsi VIP", price: 1000, perQty: false },
     ],
     allowQty: true,
     qtyLabel: "Jumlah Intertwined Fate (IF)",
@@ -404,7 +416,7 @@ window.SERVICES_DATA = [
       { id: "so", label: "Stygian Onslaught (SO)", price: 15000, endgame: true },
     ],
     addons: [
-      { id: "vip", label: "Opsi VIP Prioritas (+Rp 5.000)", price: 5000 },
+      { id: "vip", label: "Opsi VIP Prioritas", price: 5000 },
     ],
     allowQty: false,
   },
@@ -438,8 +450,8 @@ window.SERVICES_DATA = [
       { id: "l-chenyu", label: "Chenyu Vale 4.4 Full", price: 80000 },
     ],
     addons: [
-      { id: "quest-pra", label: "Tambah Quest Prasyarat (+Rp 10.000/WQ)", price: 10000 },
-      { id: "vip-region", label: "Opsi VIP Prioritas (+Rp 50.000)", price: 50000 },
+      { id: "quest-pra", label: "Tambah 1 World Quest Prasyarat", price: 10000 },
+      { id: "vip-region", label: "Opsi VIP Prioritas", price: 50000 },
     ],
   },
   {
@@ -472,8 +484,8 @@ window.SERVICES_DATA = [
       { id: "s-36", label: "Sumeru 3.6 (Gavireh + Farakhkert)", price: 85000 },
     ],
     addons: [
-      { id: "aranara", label: "Include World Quest Aranara (+Rp 80.000)", price: 80000 },
-      { id: "vip-region", label: "Opsi VIP Prioritas (+Rp 50.000)", price: 50000 },
+      { id: "aranara", label: "Include World Quest Aranara", price: 80000 },
+      { id: "vip-region", label: "Opsi VIP Prioritas", price: 50000 },
     ],
   },
   {
@@ -506,8 +518,8 @@ window.SERVICES_DATA = [
       { id: "n-58", label: "Natlan 5.8 (Easybreeze Holiday Resort)", price: 60000 },
     ],
     addons: [
-      { id: "quest-pra", label: "Tambah Quest Prasyarat (+Rp 10.000/WQ)", price: 10000 },
-      { id: "vip-region", label: "Opsi VIP Prioritas (+Rp 50.000)", price: 50000 },
+      { id: "quest-pra", label: "Tambah 1 World Quest Prasyarat", price: 10000 },
+      { id: "vip-region", label: "Opsi VIP Prioritas", price: 50000 },
     ],
   },
   {
@@ -537,7 +549,7 @@ window.SERVICES_DATA = [
       { id: "sz-72", label: "Snezhnaya 7.2", price: 140000 },
     ],
     addons: [
-      { id: "vip-region", label: "Opsi VIP Prioritas (+Rp 50.000)", price: 50000 },
+      { id: "vip-region", label: "Opsi VIP Prioritas", price: 50000 },
     ],
   },
   {
@@ -568,7 +580,7 @@ window.SERVICES_DATA = [
       { id: "mancing-r5", label: "Joki Mancing R5", price: 50000 },
     ],
     addons: [
-      { id: "vip", label: "Opsi VIP Prioritas (+Rp 5.000)", price: 5000 },
+      { id: "vip", label: "Opsi VIP Prioritas", price: 5000 },
     ],
     allowQty: true,
     qtyLabel: "Jumlah Act / Paket",
@@ -601,7 +613,7 @@ window.SERVICES_DATA = [
       { id: "hsr-monthly", label: "Bulanan (30 Hari, Full Maintenance)", price: 120000 },
     ],
     addons: [
-      { id: "vip", label: "Prioritas Jam Login (VIP +Rp 5.000)", price: 5000 },
+      { id: "vip", label: "Prioritas Jam Login (VIP)", price: 5000 },
     ],
     allowQty: true,
     qtyLabel: "Jumlah Paket",
@@ -635,7 +647,7 @@ window.SERVICES_DATA = [
       { id: "hsr-weekly-points", label: "Weekly Points (Poin Mingguan Universe)", price: 15000 },
     ],
     addons: [
-      { id: "vip", label: "Opsi VIP Prioritas (+Rp 5.000)", price: 5000 },
+      { id: "vip", label: "Opsi VIP Prioritas", price: 5000 },
     ],
     allowQty: true,
     qtyLabel: "Jumlah Lantai / Mode",

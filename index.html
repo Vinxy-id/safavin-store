@@ -10,17 +10,17 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" />
   <link rel="stylesheet" href="tailwind-build.css?v=8" />
-  <link rel="stylesheet" href="styles.css?v=27" />
+  <link rel="stylesheet" href="styles.css?v=28" />
 </head>
 <body class="min-h-screen flex flex-col bg-background text-foreground font-sans antialiased pb-20 md:pb-0">
   <div style="background:#fbbf24;color:#0f172a;text-align:center;padding:8px 12px;font:700 13px/1.4 Inter,system-ui,sans-serif">Versi uji coba. Order belum sungguhan, jangan transfer ke nomor atau QRIS di sini.</div>
 
   <a href="#mainContent" class="skip-link">Langsung ke konten utama</a>
 
-  <div class="bg-slate-900 px-3 py-2 text-center text-[11px] sm:text-xs text-white flex items-center justify-center gap-2">
+  <div id="promoBar" class="bg-slate-900 px-3 py-2 text-center text-[11px] sm:text-xs text-white flex items-center justify-center gap-2">
     <span class="rounded-full bg-amber-400 px-2 py-0.5 text-[10px] font-bold text-slate-950 shrink-0">PROMO</span>
-    <span class="truncate">Opening <strong id="promoSlotsText" class="text-amber-300">7/10 Slot</strong>: <span class="hidden sm:inline">7 Hari + Endgame</span> <strong>Rp 20K</strong> <span class="hidden sm:inline">(Bisa DP 50%)</span></span>
-    <button type="button" onclick="openOrderPage('gi-bundle-starter-care')" class="tap-area rounded-full bg-teal-300 px-3 py-1.5 text-[11px] font-bold text-slate-950 hover:bg-teal-200 shrink-0 cursor-pointer">
+    <span class="truncate">Opening <strong id="promoSlotsText" class="text-amber-300">7/10 Slot</strong>: <span id="promoBarTitle" class="hidden sm:inline">Paket Starter Care</span> <strong id="promoBarPrice">Rp 20K</strong> <span class="hidden sm:inline">(Bisa DP 50%)</span></span>
+    <button type="button" onclick="orderOpeningPromo()" class="tap-area rounded-full bg-teal-300 px-3 py-1.5 text-[11px] font-bold text-slate-950 hover:bg-teal-200 shrink-0 cursor-pointer">
       Klaim
     </button>
   </div>
@@ -139,7 +139,7 @@
             </div>
 
             <div class="hero-slide-nav flex items-center gap-1 pt-1" role="group" aria-label="Pilih sorotan promo banner">
-              <button type="button" class="hero-slide-dot-hit" data-slide="0" aria-pressed="true" onclick="setHeroSlide(0)" aria-label="Sorotan 1: Promo Opening 20K">
+              <button type="button" class="hero-slide-dot-hit" data-slide="0" aria-pressed="true" onclick="setHeroSlide(0)" aria-label="Sorotan 1: Promo Opening">
                 <span class="hero-slide-dot" aria-hidden="true"></span>
               </button>
               <button type="button" class="hero-slide-dot-hit" data-slide="1" aria-pressed="false" onclick="setHeroSlide(1)" aria-label="Sorotan 2: Eksplorasi Map dan Intertwined Fate">
@@ -200,7 +200,7 @@
             <button type="button" role="tab" aria-selected="true" data-tab="all" onclick="setHomeTab('all')" class="home-tab btn-primary px-3.5 text-xs sm:text-sm rounded-full whitespace-nowrap">Semua</button>
             <button type="button" role="tab" aria-selected="false" data-tab="promo" onclick="setHomeTab('promo')" class="home-tab btn-outline px-3.5 text-xs sm:text-sm rounded-full whitespace-nowrap">
               <img src="assets/cards/gi-primogem.png" alt="" width="18" height="18" class="h-4 w-4 object-contain shrink-0" />
-              <span>Promo 20K</span>
+              <span id="homePromoLabel">Promo 20K</span>
             </button>
             <button type="button" role="tab" aria-selected="false" data-tab="genshin" onclick="setHomeTab('genshin')" class="home-tab btn-outline px-3.5 text-xs sm:text-sm rounded-full whitespace-nowrap">
               <img src="assets/games/genshin-icon.png" alt="" width="20" height="20" class="h-5 w-5 rounded-md object-cover shrink-0" />
@@ -399,10 +399,10 @@
             <div class="border-t border-border pt-3 space-y-1.5">
               <label for="opVoucherInput" class="flex items-center gap-1.5 text-xs font-semibold text-slate-700"><svg aria-hidden="true" class="sv-icon sv-icon--brand" viewBox="0 0 24 24"><use href="#sv-voucher-promo"/></svg>Kode Promo / Referral (opsional)</label>
               <div class="flex gap-2">
-                <input id="opVoucherInput" type="text" autocomplete="off" placeholder="SAFAVIN5K / THREADS10" class="input-light flex-1 uppercase font-mono" />
+                <input id="opVoucherInput" type="text" autocomplete="off" placeholder="Kode promo" class="input-light flex-1 uppercase font-mono" />
                 <button type="button" onclick="applyOrderVoucher()" class="btn-dark px-4 text-xs sm:text-sm">Pakai</button>
               </div>
-              <p id="opVoucherFeedback" aria-live="polite" class="text-xs text-slate-600">Coba kode <button type="button" onclick="quickFillVoucher('SAFAVIN5K')" class="tap-area font-mono font-bold text-teal-800 underline cursor-pointer">SAFAVIN5K</button> atau <button type="button" onclick="quickFillVoucher('THREADS10')" class="tap-area font-mono font-bold text-teal-800 underline cursor-pointer">THREADS10</button></p>
+              <p id="opVoucherFeedback" aria-live="polite" class="text-xs text-slate-600"></p>
             </div>
           </div>
 
@@ -518,11 +518,7 @@
         <div id="calcPanelIf" class="grid gap-4 sm:grid-cols-2 lg:grid-cols-12 items-end">
           <div class="min-w-0 lg:col-span-4">
             <label for="calcIfSpeed" class="mb-1 block text-xs font-semibold text-slate-700">Kecepatan</label>
-            <select id="calcIfSpeed" onchange="updateQuickCalc()" class="input-light w-full">
-              <option value="4000">IF Slow (Rp 4.000/IF)</option>
-              <option value="5000" selected>IF Express (Rp 5.000/IF)</option>
-              <option value="6000">IF Super Express (Rp 6.000/IF)</option>
-            </select>
+            <select id="calcIfSpeed" onchange="updateQuickCalc()" class="input-light w-full"></select>
           </div>
           <div class="min-w-0 lg:col-span-3">
             <label for="calcIfQty" class="mb-1 flex items-center gap-1.5 text-xs font-semibold text-slate-700">
@@ -542,16 +538,13 @@
               <span id="calcIfResult" class="tabular-nums text-lg font-bold text-teal-900">Rp 50.000</span>
             </div>
           </div>
-          <button type="button" onclick="orderFromCalculator('if')" class="btn-primary min-h-[44px] w-full lg:col-span-2">Pesan IF</button>
+          <button type="button" id="calcIfOrderBtn" onclick="orderFromCalculator('if')" class="btn-primary min-h-[44px] w-full lg:col-span-2">Pesan IF</button>
         </div>
 
         <div id="calcPanelExp" class="hidden grid gap-4 sm:grid-cols-2 lg:grid-cols-12 items-end">
           <div class="min-w-0 lg:col-span-4">
             <label for="calcExpRegion" class="mb-1 block text-xs font-semibold text-slate-700">Region</label>
-            <select id="calcExpRegion" onchange="updateQuickCalc()" class="input-light w-full">
-              <option value="1500">Mondstadt / Liyue (Rp 1.5K/1%)</option>
-              <option value="2000" selected>Inazuma - Nod-Krai (Rp 2K/1%)</option>
-            </select>
+            <select id="calcExpRegion" onchange="updateQuickCalc()" class="input-light w-full"></select>
           </div>
           <div class="min-w-0 lg:col-span-3">
             <label for="calcExpPct" class="mb-1 flex items-center gap-1.5 text-xs font-semibold text-slate-700">
@@ -571,7 +564,7 @@
         </div>
 
         <div id="calcPanelBundle" class="hidden space-y-4">
-          <p class="text-xs text-slate-700">Centang 2 paket atau lebih untuk mendapatkan <strong>Diskon Borongan 5%</strong> dan checkout dalam satu pesanan:</p>
+          <p id="bundleIntro" class="text-xs text-slate-700"></p>
           <div id="bundleCalcList" class="grid gap-2 sm:grid-cols-2 max-h-72 overflow-y-auto pr-1"></div>
           <div class="rounded-xl border border-teal-200 bg-teal-50 p-4 flex flex-wrap items-center justify-between gap-3">
             <div>
@@ -674,7 +667,7 @@
             <svg aria-hidden="true" class="h-5 w-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" x2="12" y1="8" y2="12"/><line x1="12" x2="12.01" y1="16" y2="16"/></svg>
             <h3 class="text-base font-semibold text-slate-900">Ketentuan Eksplorasi &amp; Intertwined Fate</h3>
           </div>
-          <p class="text-sm text-slate-700 leading-relaxed">Harga eksplorasi belum termasuk World Quest prasyarat (+Rp 10.000/WQ kecuali yang sudah tertera pada paket bundling). Untuk joki IF, akun dengan progress Sumeru ke bawah belum dapat kami proses.</p>
+          <p class="text-sm text-slate-700 leading-relaxed">Harga eksplorasi belum termasuk World Quest prasyarat (+<span id="faqQuestPrice">Rp 10.000</span>/WQ kecuali yang sudah tertera pada paket bundling). Untuk joki IF, akun dengan progress Sumeru ke bawah belum dapat kami proses.</p>
         </div>
       </div>
     </section>
@@ -743,80 +736,185 @@
       </div>
 
       <div id="ownerPanel-catalog" role="tabpanel" aria-labelledby="ownerTab-catalog" class="hidden space-y-6">
-      <div class="rounded-2xl border border-border bg-white p-5 sm:p-6 space-y-4">
+      <div id="ownerCatalogCard" class="rounded-2xl border border-border bg-white p-4 sm:p-6 space-y-4">
         <div class="flex flex-wrap items-center justify-between gap-2">
-          <h3 class="text-base font-bold text-slate-900">Manajemen Harga &amp; Status Katalog (Live)</h3>
+          <h3 class="text-base font-bold text-slate-900">Katalog Layanan</h3>
           <button type="button" id="svcAddBtn" onclick="openServiceForm()" class="btn-primary px-3.5 text-xs">Tambah Layanan</button>
         </div>
-        <form id="svcForm" onsubmit="saveService(event)" class="hidden rounded-xl border border-border bg-slate-50 p-4 space-y-3.5">
-          <h4 id="svcFormTitle" class="text-sm font-bold text-slate-900">Layanan Baru</h4>
+
+        <div id="svcListView" class="space-y-3">
           <div class="grid gap-3 sm:grid-cols-2">
             <div>
-              <label for="svcTitle" class="mb-1 block text-xs font-semibold text-slate-700">Nama layanan *</label>
-              <input id="svcTitle" type="text" required maxlength="80" autocomplete="off" class="input-light w-full" />
+              <label for="svcSearch" class="mb-1 block text-xs font-semibold text-slate-700">Cari layanan atau map</label>
+              <input id="svcSearch" type="search" autocomplete="off" placeholder="Contoh: Natlan" oninput="renderOwnerCatalog()" class="input-light w-full" />
             </div>
             <div>
-              <label for="svcPrice" class="mb-1 block text-xs font-semibold text-slate-700">Harga (Rp) *</label>
-              <input id="svcPrice" type="number" inputmode="numeric" required min="1000" step="500" class="input-light w-full font-mono" />
-            </div>
-            <div>
-              <label for="svcGame" class="mb-1 block text-xs font-semibold text-slate-700">Game</label>
-              <select id="svcGame" onchange="renderServiceImagePreview()" class="input-light w-full">
+              <label for="svcFilter" class="mb-1 block text-xs font-semibold text-slate-700">Tampilkan</label>
+              <select id="svcFilter" onchange="renderOwnerCatalog()" class="input-light w-full">
+                <option value="all">Semua layanan</option>
                 <option value="genshin">Genshin Impact</option>
                 <option value="hsr">Honkai: Star Rail</option>
-              </select>
-            </div>
-            <div>
-              <label for="svcCategory" class="mb-1 block text-xs font-semibold text-slate-700">Kategori</label>
-              <select id="svcCategory" class="input-light w-full">
-                <option value="Eksplorasi">Eksplorasi</option>
-                <option value="Rawat Akun">Rawat Akun</option>
-                <option value="Endgame">Endgame</option>
-                <option value="Quest &amp; Event">Quest &amp; Event</option>
-                <option value="Intertwined Fate">Intertwined Fate</option>
-                <option value="Bundling &amp; Promo">Bundling &amp; Promo</option>
+                <option value="archive">Arsip</option>
               </select>
             </div>
           </div>
-          <div>
-            <label for="svcDesc" class="mb-1 block text-xs font-semibold text-slate-700">Deskripsi *</label>
-            <textarea id="svcDesc" required rows="3" maxlength="300" class="input-light w-full"></textarea>
-          </div>
-          <div class="grid gap-3 sm:grid-cols-2">
-            <div class="space-y-3">
+          <ul id="ownerCatalogList" onclick="handleServiceAction(event)" class="space-y-2.5"></ul>
+          <p id="ownerCatalogEmpty" class="hidden rounded-xl border border-border bg-slate-50 p-4 text-center text-xs text-slate-600"></p>
+        </div>
+
+        <form id="svcForm" onsubmit="saveService(event)" oninput="handleServiceInput(event)" onclick="handleServiceClick(event)" class="hidden space-y-6">
+          <h4 id="svcFormTitle" tabindex="-1" class="text-sm font-bold text-slate-900">Layanan Baru</h4>
+
+          <div class="space-y-3.5">
+            <div class="grid gap-3 sm:grid-cols-2">
               <div>
-                <label for="svcEta" class="mb-1 block text-xs font-semibold text-slate-700">Estimasi pengerjaan (opsional)</label>
-                <input id="svcEta" type="text" maxlength="30" autocomplete="off" placeholder="Contoh: 1-2 Hari" class="input-light w-full" />
+                <label for="svcTitle" class="mb-1 block text-xs font-semibold text-slate-700">Nama layanan *</label>
+                <input id="svcTitle" type="text" required maxlength="80" autocomplete="off" class="input-light w-full" />
               </div>
               <div>
-                <label for="svcImage" class="mb-1 block text-xs font-semibold text-slate-700">Gambar</label>
-                <input id="svcImage" type="file" accept="image/*" onchange="handleServiceImage(event)" class="file-input block w-full text-xs text-slate-700 cursor-pointer" />
+                <label for="svcLabel" class="mb-1 block text-xs font-semibold text-slate-700">Label di kartu (opsional)</label>
+                <input id="svcLabel" type="text" maxlength="16" autocomplete="off" placeholder="Contoh: Baru di 7.3" class="input-light w-full" />
               </div>
-              <button type="button" id="svcImageRemove" onclick="removeServiceImage()" class="btn-outline hidden px-3 text-xs">Hapus Gambar</button>
+              <div>
+                <label for="svcGame" class="mb-1 block text-xs font-semibold text-slate-700">Game</label>
+                <select id="svcGame" class="input-light w-full">
+                  <option value="genshin">Genshin Impact</option>
+                  <option value="hsr">Honkai: Star Rail</option>
+                </select>
+              </div>
+              <div>
+                <label for="svcCategory" class="mb-1 block text-xs font-semibold text-slate-700">Kategori</label>
+                <select id="svcCategory" class="input-light w-full">
+                  <option value="Eksplorasi">Eksplorasi</option>
+                  <option value="Rawat Akun">Rawat Akun</option>
+                  <option value="Endgame">Endgame</option>
+                  <option value="Quest &amp; Event">Quest &amp; Event</option>
+                  <option value="Intertwined Fate">Intertwined Fate</option>
+                  <option value="Bundling &amp; Promo">Bundling &amp; Promo</option>
+                </select>
+              </div>
             </div>
             <div>
-              <span class="mb-1 block text-xs font-semibold text-slate-700">Tampilan gambar di katalog</span>
-              <img id="svcPreview" src="assets/cards/gi-mondstadt.png" alt="Pratinjau gambar layanan" width="320" height="144" class="service-preview rounded-xl border border-border object-cover" />
+              <label for="svcDesc" class="mb-1 block text-xs font-semibold text-slate-700">Deskripsi *</label>
+              <textarea id="svcDesc" required rows="3" maxlength="300" class="input-light w-full"></textarea>
+            </div>
+            <div class="grid gap-3 sm:grid-cols-2">
+              <div class="space-y-3">
+                <div>
+                  <label for="svcEta" class="mb-1 block text-xs font-semibold text-slate-700">Estimasi pengerjaan (opsional)</label>
+                  <input id="svcEta" type="text" maxlength="30" autocomplete="off" placeholder="Contoh: 1-2 Hari" class="input-light w-full" />
+                </div>
+                <div>
+                  <label for="svcImage" class="mb-1 block text-xs font-semibold text-slate-700">Gambar</label>
+                  <input id="svcImage" type="file" accept="image/*" onchange="handleServiceImage(event)" class="file-input block w-full text-xs text-slate-700 cursor-pointer" />
+                </div>
+                <button type="button" id="svcImageRemove" onclick="removeServiceImage()" class="btn-outline hidden px-3 text-xs">Hapus Gambar</button>
+              </div>
+              <div>
+                <span class="mb-1 block text-xs font-semibold text-slate-700">Tampilan gambar di katalog</span>
+                <img id="svcPreview" src="assets/cards/gi-mondstadt.png" alt="Pratinjau gambar layanan" width="320" height="144" class="service-preview rounded-xl border border-border object-cover" />
+              </div>
             </div>
           </div>
-          <div class="flex flex-wrap items-center gap-2">
+
+          <div class="space-y-3 border-t border-border pt-4" onchange="handleOptionImage(event)">
+            <div class="flex flex-wrap items-end justify-between gap-3">
+              <h5 id="svcOptionsTitle" class="text-sm font-bold text-slate-900">Paket dan Harga</h5>
+              <div id="svcKindWrap">
+                <label for="svcKind" class="mb-1 block text-xs font-semibold text-slate-700">Cara pembeli memilih</label>
+                <select id="svcKind" class="input-light w-full">
+                  <option value="variants">Pilih satu paket</option>
+                  <option value="subAreas">Bisa pilih beberapa area</option>
+                </select>
+              </div>
+            </div>
+            <ul id="svcOptionList" class="space-y-2.5"></ul>
+            <button type="button" id="svcAddOption" onclick="addDraftOption('options')" class="btn-outline px-3.5 text-xs">Tambah Paket</button>
+            <div id="svcQtyWrap" class="space-y-3">
+              <label class="check-row text-xs text-slate-800">
+                <input id="svcAllowQty" type="checkbox" class="accent-teal-700 h-4 w-4 shrink-0" />
+                <span>Pembeli bisa mengisi jumlah, misalnya jumlah hari</span>
+              </label>
+              <div id="svcQtyFields" class="hidden grid gap-3 sm:grid-cols-2">
+                <div>
+                  <label for="svcQtyLabel" class="mb-1 block text-xs font-semibold text-slate-700">Nama isian jumlah</label>
+                  <input id="svcQtyLabel" type="text" maxlength="40" autocomplete="off" placeholder="Contoh: Jumlah Hari" class="input-light w-full" />
+                </div>
+                <div>
+                  <label for="svcMaxQty" class="mb-1 block text-xs font-semibold text-slate-700">Jumlah maksimal</label>
+                  <input id="svcMaxQty" type="number" inputmode="numeric" min="1" max="999" step="1" class="input-light w-full font-mono" />
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="space-y-3 border-t border-border pt-4">
+            <h5 class="text-sm font-bold text-slate-900">Opsi Tambahan</h5>
+            <ul id="svcAddonList" class="space-y-2.5"></ul>
+            <p id="svcAddonEmpty" class="text-xs text-slate-600">Belum ada opsi, misalnya VIP atau World Quest.</p>
+            <button type="button" id="svcAddAddon" onclick="addDraftOption('addons')" class="btn-outline px-3.5 text-xs">Tambah Opsi</button>
+          </div>
+
+          <div class="space-y-3 border-t border-border pt-4">
+            <h5 class="text-sm font-bold text-slate-900">Jadwal Tampil (opsional)</h5>
+            <div class="grid gap-3 sm:grid-cols-2">
+              <div>
+                <label for="svcOpenAt" class="mb-1 block text-xs font-semibold text-slate-700">Mulai tampil</label>
+                <input id="svcOpenAt" type="date" class="input-light w-full" />
+              </div>
+              <div>
+                <label for="svcCloseAt" class="mb-1 block text-xs font-semibold text-slate-700">Hari terakhir tampil</label>
+                <input id="svcCloseAt" type="date" class="input-light w-full" />
+              </div>
+            </div>
+            <label class="check-row text-xs text-slate-800">
+              <input id="svcPromoSlot" type="checkbox" class="accent-teal-700 h-4 w-4 shrink-0" />
+              <span>Memakai slot promo opening</span>
+            </label>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2 border-t border-border pt-4">
             <button type="submit" class="btn-primary px-4 text-xs">Simpan Layanan</button>
-            <button type="button" onclick="closeServiceForm()" class="btn-outline px-4 text-xs">Batal</button>
+            <button type="button" id="svcCancel" onclick="cancelServiceForm(this)" class="btn-outline px-4 text-xs">Batal</button>
             <p id="svcStatus" role="status" class="text-xs font-semibold text-slate-600"></p>
           </div>
         </form>
-        <div class="overflow-x-auto">
-          <table class="w-full text-left text-xs sm:text-sm">
-            <thead>
-              <tr class="border-b border-border text-slate-700">
-                <th scope="col" class="py-2.5 pr-3">Paket</th>
-                <th scope="col" class="py-2.5 pr-3 hidden sm:table-cell">Game</th>
-                <th scope="col" class="py-2.5 pr-3">Harga (Rp)</th>
-                <th scope="col" class="py-2.5 text-right">Status</th>
-              </tr>
-            </thead>
-            <tbody id="ownerCatalogTable" class="divide-y divide-border"></tbody>
-          </table>
+      </div>
+
+      <div class="grid gap-6 lg:grid-cols-2 items-start">
+        <form id="rateForm" onsubmit="saveRates(event)" oninput="handleRateInput(event)" onclick="handleRateClick(event)" class="min-w-0 rounded-2xl border border-border bg-white p-4 sm:p-6 space-y-4">
+          <div>
+            <h3 class="text-base font-bold text-slate-900">Tarif Kalkulator dan Biaya Lain</h3>
+            <p class="text-xs text-slate-600">Harga eksplorasi per 1% untuk tiap region (Rp).</p>
+          </div>
+          <ul id="rateList" class="space-y-2"></ul>
+          <button type="button" id="rateAddBtn" onclick="addRateRegion()" class="btn-outline px-3.5 text-xs">Tambah Region</button>
+          <div class="grid gap-3 sm:grid-cols-2 border-t border-border pt-4">
+            <div>
+              <label for="feeExpress" class="mb-1 block text-xs font-semibold text-slate-700">Kecepatan Express (Rp)</label>
+              <input id="feeExpress" type="number" inputmode="numeric" required min="0" step="1" class="input-light w-full font-mono" />
+            </div>
+            <div>
+              <label for="feeVip" class="mb-1 block text-xs font-semibold text-slate-700">Kecepatan Super VIP (Rp)</label>
+              <input id="feeVip" type="number" inputmode="numeric" required min="0" step="1" class="input-light w-full font-mono" />
+            </div>
+            <div>
+              <label for="feeQuest" class="mb-1 block text-xs font-semibold text-slate-700">1 World Quest di kalkulator (Rp)</label>
+              <input id="feeQuest" type="number" inputmode="numeric" required min="0" step="1" class="input-light w-full font-mono" />
+            </div>
+            <div>
+              <label for="feeBundle" class="mb-1 block text-xs font-semibold text-slate-700">Diskon borongan (%)</label>
+              <input id="feeBundle" type="number" inputmode="numeric" required min="0" max="50" step="1" class="input-light w-full font-mono" />
+            </div>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <button type="submit" class="btn-primary px-4 text-xs">Simpan Tarif</button>
+            <p id="rateStatus" role="status" class="text-xs font-semibold text-slate-600"></p>
+          </div>
+        </form>
+        <div class="min-w-0 rounded-2xl border border-border bg-white p-4 sm:p-6 space-y-3">
+          <h3 class="text-base font-bold text-slate-900">Riwayat Harga</h3>
+          <ul id="priceLogList" tabindex="0" aria-label="Riwayat perubahan harga" class="price-log divide-y divide-border"></ul>
         </div>
       </div>
       <div class="rounded-2xl border border-border bg-white p-5 sm:p-6 space-y-4">
@@ -839,7 +937,9 @@
         <div class="flex flex-wrap items-center gap-2">
           <div class="flex items-center gap-2 rounded-xl border border-border bg-white px-3 py-1.5">
             <label for="ownerPromoSlotsInput" class="text-xs font-semibold text-slate-700">Sisa Slot Promo:</label>
-            <input id="ownerPromoSlotsInput" type="number" inputmode="numeric" min="0" max="10" value="7" onchange="updatePromoSlots(this.value)" class="input-light w-16 text-center font-mono" />
+            <input id="ownerPromoSlotsInput" type="number" inputmode="numeric" min="0" max="999" onchange="updatePromoSlots()" class="input-light w-16 text-center font-mono" />
+            <label for="ownerPromoTotalInput" class="text-xs font-semibold text-slate-700">dari</label>
+            <input id="ownerPromoTotalInput" type="number" inputmode="numeric" min="1" max="999" onchange="updatePromoSlots()" class="input-light w-16 text-center font-mono" />
           </div>
         </div>
       </div>
@@ -1178,7 +1278,8 @@
     <symbol id="sv-owner-revenue" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="3.4" stroke="none" style="fill:var(--sv-body, currentColor);fill-opacity:var(--sv-body-opacity, 0.42)"/><rect x="6" y="12" width="3" height="6" rx="1.4" stroke="none" style="fill:var(--sv-detail, currentColor);fill-opacity:var(--sv-detail-opacity, 1)"/><rect x="10.5" y="9" width="3" height="9" rx="1.4" stroke="none" style="fill:var(--sv-detail, currentColor);fill-opacity:var(--sv-detail-opacity, 1)"/><rect x="15" y="6" width="3" height="12" rx="1.4" stroke="none" style="fill:var(--sv-detail, currentColor);fill-opacity:var(--sv-detail-opacity, 1)"/></symbol>
   </svg>
 
-  <script src="data.js?v=18" defer></script>
-  <script src="app.js?v=26" defer></script>
+  <script src="data.js?v=19" defer></script>
+  <script src="app.js?v=27" defer></script>
+  <script src="owner-catalog.js?v=1" defer></script>
 </body>
 </html>
