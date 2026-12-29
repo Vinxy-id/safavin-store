@@ -86,7 +86,7 @@ const GAME_THEMES = {
         {
           heading: "RAWAT AKUN",
           items: [
-            { label: "Daily Hemat", price: "2K" },
+            { label: "Daily Hemat", price: "3K" },
             { label: "Weekly 7 Hari", price: "15K" },
             { label: "Monthly 30 Hari", price: "80K" },
             { label: "1 Patch 42 Hari", price: "120K" },
@@ -97,7 +97,7 @@ const GAME_THEMES = {
           items: [
             { label: "Archon Quest", price: "17.5K" },
             { label: "Story & Hangout", price: "12K" },
-            { label: "Event Patch", price: "12.5K+" },
+            { label: "Event Patch", price: "10K+" },
             { label: "World Quest", price: "10K+" },
           ],
         },
@@ -143,7 +143,7 @@ const GAME_THEMES = {
           heading: "RAWAT AKUN & PROMO",
           items: [
             { label: "Starter 7H + Abyss", price: "20K" },
-            { label: "Daily Hemat", price: "2K" },
+            { label: "Daily Hemat", price: "3K" },
             { label: "Weekly 7 Hari", price: "15K" },
             { label: "30 Hari / 1 Patch 42 Hari", price: "80K / 120K" },
           ],
@@ -152,7 +152,7 @@ const GAME_THEMES = {
           heading: "QUEST & UTILITY",
           items: [
             { label: "Archon / Story Quest", price: "12K+" },
-            { label: "Event Patch", price: "12.5K+" },
+            { label: "Event Patch", price: "10K+" },
             { label: "Build Karakter 1-90", price: "40K" },
             { label: "Mancing R5", price: "50K" },
           ],

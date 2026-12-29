@@ -73,24 +73,35 @@ function esc(value) {
 }
 
 // Exploration services are priced per area, so "Mulai" always follows the cheapest area.
-// Saved services keep the owner's prices and on/off status; texts always come from data.js.
-function loadServices() {
+// Defaults saved before options carried a seedPrice, so a price change in data.js still reaches those browsers.
+const OLD_DEFAULT_PRICES = { "daily-2k": 2000, "event-biasa": 12500, "main-event": 35000 };
+
+function seedServices() {
   const seed = JSON.parse(JSON.stringify(window.SERVICES_DATA || []));
+  seed.forEach((s) => [...(s.variants || []), ...(s.subAreas || [])].forEach((o) => (o.seedPrice = o.price)));
+  return seed;
+}
+
+// Saved services keep prices the owner changed and the on/off status; everything else comes from data.js.
+function loadServices() {
+  const seed = seedServices();
   const saved = loadJSON(STORAGE_KEYS.SERVICES, null);
   if (!Array.isArray(saved)) return seed;
   const keepPrices = (options, savedOptions = []) =>
     (options || []).forEach((o) => {
       const old = savedOptions.find((x) => x.id === o.id);
-      if (old) o.price = old.price;
+      if (!old) return;
+      const oldDefault = old.seedPrice === undefined ? OLD_DEFAULT_PRICES[o.id] : old.seedPrice;
+      if (old.price !== oldDefault) o.price = old.price;
     });
   const merged = saved
     .map((old) => {
       if (old.custom) return old;
       const svc = seed.find((s) => s.id === old.id);
       if (!svc) return null;
-      svc.basePrice = old.basePrice;
       svc.active = old.active;
       keepPrices(svc.variants, old.variants);
+      if (svc.variants) svc.basePrice = svc.variants[0].price;
       keepPrices(svc.subAreas, old.subAreas);
       return svc;
     })
@@ -598,7 +609,7 @@ function reloadCatalogFromSeed() {
   if (loading) loading.classList.remove("hidden");
 
   setTimeout(() => {
-    state.services = JSON.parse(JSON.stringify(window.SERVICES_DATA || []));
+    state.services = seedServices();
     saveJSON(STORAGE_KEYS.SERVICES, state.services);
     if (loading) loading.classList.add("hidden");
     renderCatalogGrid();
